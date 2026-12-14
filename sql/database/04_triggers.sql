@@ -664,89 +664,63 @@ BEGIN
     );
 END;
 
-CREATE TRIGGER trg_players_delete
-AFTER DELETE ON Players
-BEGIN
-    INSERT INTO audit_log (table_name, operation, row_id, old_values, new_values)
-    VALUES (
-        'Players',
-        'DELETE',
-        OLD.player_id,
-        json_object(
-            'player_id', OLD.player_id,
-                        'player_name', OLD.player_name,
-            'player_dob', OLD.player_dob,
-            'player_position', OLD.player_position,
-            'player_national', OLD.player_national,
-            'city_id', OLD.city_id,
-            'school', OLD.school,
-            'player_height', OLD.player_height,
-            'player_foot', OLD.player_foot,
-            'player_value', OLD.player_value
-        ),
-        NULL
-    );
+CREATE TRIGGER trg_players_delete AFTER DELETE ON Players BEGIN
+ INSERT INTO audit_log(table_name,operation,row_id,old_values)
+ VALUES('Players','DELETE',OLD.player_id,json_object('player_id', OLD.player_id,
+ 'sofascore_player_id', OLD.sofascore_player_id,
+ 'xglab_player_id', OLD.xglab_player_id,
+ 'player_name', OLD.player_name,
+ 'player_dob', OLD.player_dob,
+ 'player_position', OLD.player_position,
+ 'player_national', OLD.player_national,
+ 'city_id', OLD.city_id,
+ 'school', OLD.school,
+ 'player_height', OLD.player_height,
+ 'player_foot', OLD.player_foot,
+ 'player_value', OLD.player_value));
 END;
 
-CREATE TRIGGER trg_players_insert
-AFTER INSERT ON Players
-BEGIN
-    INSERT INTO audit_log (table_name, operation, row_id, old_values, new_values)
-    VALUES (
-        'Players',
-        'INSERT',
-        NEW.player_id,
-        NULL,
-        json_object(
-            'player_id', NEW.player_id,
-                        'player_name', NEW.player_name,
-            'player_dob', NEW.player_dob,
-            'player_position', NEW.player_position,
-            'player_national', NEW.player_national,
-            'city_id', NEW.city_id,
-            'school', NEW.school,
-            'player_height', NEW.player_height,
-            'player_foot', NEW.player_foot,
-            'player_value', NEW.player_value
-        )
-    );
+CREATE TRIGGER trg_players_insert AFTER INSERT ON Players BEGIN
+ INSERT INTO audit_log(table_name,operation,row_id,new_values)
+ VALUES('Players','INSERT',NEW.player_id,json_object('player_id', NEW.player_id,
+ 'sofascore_player_id', NEW.sofascore_player_id,
+ 'xglab_player_id', NEW.xglab_player_id,
+ 'player_name', NEW.player_name,
+ 'player_dob', NEW.player_dob,
+ 'player_position', NEW.player_position,
+ 'player_national', NEW.player_national,
+ 'city_id', NEW.city_id,
+ 'school', NEW.school,
+ 'player_height', NEW.player_height,
+ 'player_foot', NEW.player_foot,
+ 'player_value', NEW.player_value));
 END;
 
-CREATE TRIGGER trg_players_update
-AFTER UPDATE ON Players
-BEGIN
-    INSERT INTO audit_log (table_name, operation, row_id, old_values, new_values)
-    VALUES (
-        'Players',
-        'UPDATE',
-        NEW.player_id,
-        json_object(
-            'player_id', OLD.player_id,
-            'player_number', OLD.player_number,
-            'player_name', OLD.player_name,
-            'player_dob', OLD.player_dob,
-            'player_position', OLD.player_position,
-            'player_national', OLD.player_national,
-            'city_id', OLD.city_id,
-            'school', OLD.school,
-            'player_height', OLD.player_height,
-            'player_foot', OLD.player_foot,
-            'player_value', OLD.player_value
-        ),
-        json_object(
-            'player_id', NEW.player_id,
-            'player_number', NEW.player_number,
-            'player_name', NEW.player_name,
-            'player_dob', NEW.player_dob,
-            'player_position', NEW.player_position,
-            'player_national', NEW.player_national,
-            'city_id', NEW.city_id,
-            'school', NEW.school,
-            'player_height', NEW.player_height,
-            'player_foot', NEW.player_foot,
-            'player_value', NEW.player_value
-        )
-    );
+CREATE TRIGGER trg_players_update AFTER UPDATE ON Players BEGIN
+ INSERT INTO audit_log(table_name,operation,row_id,old_values,new_values)
+ VALUES('Players','UPDATE',NEW.player_id,json_object('player_id', OLD.player_id,
+ 'sofascore_player_id', OLD.sofascore_player_id,
+ 'xglab_player_id', OLD.xglab_player_id,
+ 'player_name', OLD.player_name,
+ 'player_dob', OLD.player_dob,
+ 'player_position', OLD.player_position,
+ 'player_national', OLD.player_national,
+ 'city_id', OLD.city_id,
+ 'school', OLD.school,
+ 'player_height', OLD.player_height,
+ 'player_foot', OLD.player_foot,
+ 'player_value', OLD.player_value),json_object('player_id', NEW.player_id,
+ 'sofascore_player_id', NEW.sofascore_player_id,
+ 'xglab_player_id', NEW.xglab_player_id,
+ 'player_name', NEW.player_name,
+ 'player_dob', NEW.player_dob,
+ 'player_position', NEW.player_position,
+ 'player_national', NEW.player_national,
+ 'city_id', NEW.city_id,
+ 'school', NEW.school,
+ 'player_height', NEW.player_height,
+ 'player_foot', NEW.player_foot,
+ 'player_value', NEW.player_value));
 END;
 
 CREATE TRIGGER trg_playerstats_delete
