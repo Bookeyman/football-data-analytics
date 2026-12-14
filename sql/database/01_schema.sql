@@ -1,4 +1,5 @@
 -- TABLE DEFINITIONS
+-- Snapshot: FA_Premier_League.db; 17 tables. Players/Teams include SofaScore and xGLab source IDs.
 -- Extracted from the supplied FA_Premier_League.db database.
 -- DDL only: no personal/raw match data is included.
 
