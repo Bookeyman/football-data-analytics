@@ -15,13 +15,13 @@
 ## docs/images/
 | Файл | Назначение |
 |---|---|
-| schema.svg | Актуальная ER-диаграмма базы FA_Premier_League.db |
+| schema.png | ER-диаграмма базы FA_Premier_League.db в прежнем детальном оформлении |\n| schema.svg | Векторная версия ER-диаграммы |
 
 ## python/
 | Файл | Назначение |
 |---|---|
-| direct_sqlite_etl.ipynb | Прямой ETL PlayerStats и MatchStats в SQLite, сопоставление SofaScore/xGLab ID и получение EPV-метрик из xGLab API без XLSX |
-| json_to_excel.ipynb | Ранее использовавшийся ноутбук преобразования JSON в Excel (legacy) |
+| direct_sqlite_etl.ipynb | Основной ETL: PlayerStats JSON → XLSX → ручное заполнение позиций/пенальти/карточек → SQLite; MatchStats JSON → SQLite; xGLab API → EPV в SQLite |
+| json_to_excel.ipynb | Предыдущий ноутбук преобразования JSON в Excel (legacy) |
 | match_report.ipynb | SQL-отчёт для сравнения двух команд |
 | radar.ipynb | Расчёт показателей на 90 минут и радарное сравнение игроков |
 | weather.ipynb | Погодные данные для городов проведения матчей |
@@ -39,7 +39,7 @@
 
 ## ETL workflow
 1. Подготовить исходные JSON SofaScore.
-2. Загрузить PlayerStats напрямую в SQLite.
+2. Сформировать PlayerStats XLSX, вручную заполнить позиции игроков, пенальти и карточки, затем импортировать XLSX в SQLite.
 3. Сопоставить матчи с xGLab через API и получить минуты/EPV.
 4. Загрузить MatchStats JSON напрямую в SQLite.
 5. Проверить data_warnings и использовать SQL views для аналитики.
