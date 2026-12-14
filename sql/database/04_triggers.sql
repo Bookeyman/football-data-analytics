@@ -1,5 +1,5 @@
 -- TRIGGER DEFINITIONS
--- Extracted from the supplied rpl.db database.
+-- Extracted from the supplied FA_Premier_League.db database.
 -- DDL only: no personal/raw match data is included.
 
 CREATE TRIGGER check_contract_before_insert
@@ -157,7 +157,7 @@ BEGIN
     );
 END;
 
-CREATE TRIGGER trg_coachteams_delete
+CREATE TRIGGER trg_coachteam_delete
 AFTER DELETE ON CoachTeams
 BEGIN
     INSERT INTO audit_log (table_name, operation, row_id, old_values, new_values)
@@ -176,7 +176,7 @@ BEGIN
     );
 END;
 
-CREATE TRIGGER trg_coachteams_insert
+CREATE TRIGGER trg_coachteam_insert
 AFTER INSERT ON CoachTeams
 BEGIN
     INSERT INTO audit_log (table_name, operation, row_id, old_values, new_values)
@@ -195,7 +195,7 @@ BEGIN
     );
 END;
 
-CREATE TRIGGER trg_coachteams_update
+CREATE TRIGGER trg_coachteam_update
 AFTER UPDATE ON CoachTeams
 BEGIN
     INSERT INTO audit_log (table_name, operation, row_id, old_values, new_values)
@@ -228,6 +228,7 @@ BEGIN
         'goalkeeper_stat_id', OLD.goalkeeper_stat_id,
         'player_stat_id', OLD.player_stat_id,
         'saves', OLD.saves,
+        'goals_prevented', OLD.goals_prevented,
         'punches', OLD.punches,
         'runs_out', OLD.runs_out,
         'runs_out_succ', OLD.runs_out_succ,
@@ -250,6 +251,7 @@ BEGIN
         'goalkeeper_stat_id', NEW.goalkeeper_stat_id,
         'player_stat_id', NEW.player_stat_id,
         'saves', NEW.saves,
+        'goals_prevented', NEW.goals_prevented,
         'punches', NEW.punches,
         'runs_out', NEW.runs_out,
         'runs_out_succ', NEW.runs_out_succ,
@@ -273,6 +275,7 @@ BEGIN
             'goalkeeper_stat_id', OLD.goalkeeper_stat_id,
             'player_stat_id', OLD.player_stat_id,
             'saves', OLD.saves,
+        'goals_prevented', OLD.goals_prevented,
             'punches', OLD.punches,
             'runs_out', OLD.runs_out,
             'runs_out_succ', OLD.runs_out_succ,
@@ -289,6 +292,7 @@ BEGIN
             'goalkeeper_stat_id', NEW.goalkeeper_stat_id,
             'player_stat_id', NEW.player_stat_id,
             'saves', NEW.saves,
+        'goals_prevented', NEW.goals_prevented,
             'punches', NEW.punches,
             'runs_out', NEW.runs_out,
             'runs_out_succ', NEW.runs_out_succ,
@@ -423,6 +427,7 @@ BEGIN
             'offsides', OLD.offsides,
             'fouls', OLD.fouls,
             'saves', OLD.saves,
+        'goals_prevented', OLD.goals_prevented,
             'possession', OLD.possession,
             'shots', OLD.shots,
             'shots_on_target', OLD.shots_on_target,
@@ -669,8 +674,7 @@ BEGIN
         OLD.player_id,
         json_object(
             'player_id', OLD.player_id,
-            'player_number', OLD.player_number,
-            'player_name', OLD.player_name,
+                        'player_name', OLD.player_name,
             'player_dob', OLD.player_dob,
             'player_position', OLD.player_position,
             'player_national', OLD.player_national,
@@ -695,8 +699,7 @@ BEGIN
         NULL,
         json_object(
             'player_id', NEW.player_id,
-            'player_number', NEW.player_number,
-            'player_name', NEW.player_name,
+                        'player_name', NEW.player_name,
             'player_dob', NEW.player_dob,
             'player_position', NEW.player_position,
             'player_national', NEW.player_national,
@@ -1134,6 +1137,8 @@ BEGIN
         OLD.team_id,
         json_object(
             'team_id', OLD.team_id,
+            'sofascore_team_id', OLD.sofascore_team_id,
+            'xglab_team_id', OLD.xglab_team_id,
             'team_name', OLD.team_name,
             'team_city', OLD."city_id",
             'team_coach', OLD."team_president",
@@ -1154,6 +1159,8 @@ BEGIN
         NULL,
         json_object(
             'team_id', NEW.team_id,
+            'sofascore_team_id', NEW.sofascore_team_id,
+            'xglab_team_id', NEW.xglab_team_id,
             'team_name', NEW.team_name,
             'team_city', NEW."city_id",
             'team_coach', NEW."team_president",
@@ -1172,6 +1179,8 @@ BEGIN
         NEW.team_id,
         json_object(
             'team_id', OLD.team_id,
+            'sofascore_team_id', OLD.sofascore_team_id,
+            'xglab_team_id', OLD.xglab_team_id,
             'team_name', OLD.team_name,
             'team_city', OLD."city_id",
             'team_coach', OLD."team_president",
@@ -1179,6 +1188,8 @@ BEGIN
         ),
         json_object(
             'team_id', NEW.team_id,
+            'sofascore_team_id', NEW.sofascore_team_id,
+            'xglab_team_id', NEW.xglab_team_id,
             'team_name', NEW.team_name,
             'team_city', NEW."city_id",
             'team_coach', NEW."team_president",
