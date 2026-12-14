@@ -136,6 +136,7 @@ football-data-analytics/
 │
 ├── python/
 │   ├── direct_sqlite_etl.ipynb
+│   ├── json_to_excel.ipynb (legacy)
 │   ├── match_report.ipynb
 │   ├── radar.ipynb
 │   └── weather.ipynb
