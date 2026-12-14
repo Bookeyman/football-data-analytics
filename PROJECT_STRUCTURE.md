@@ -21,7 +21,6 @@
 | Файл | Назначение |
 |---|---|
 | direct_sqlite_etl.ipynb | Основной ETL: PlayerStats JSON → XLSX → ручное заполнение позиций/пенальти/карточек → SQLite; MatchStats JSON → SQLite; xGLab API → EPV в SQLite |
-| json_to_excel.ipynb | Предыдущий ноутбук преобразования JSON в Excel (legacy) |
 | match_report.ipynb | SQL-отчёт для сравнения двух команд |
 | radar.ipynb | Расчёт показателей на 90 минут и радарное сравнение игроков |
 | weather.ipynb | Погодные данные для городов проведения матчей |
@@ -29,13 +28,15 @@
 ## sql/database/
 | Файл | Назначение |
 |---|---|
-| 01_schema.sql | DDL 17 таблиц, включая source IDs и data_warnings |
+| 01_schema.sql | DDL 17 таблиц, включая `sofascore_player_id`, `xglab_player_id`, `sofascore_team_id`, `xglab_team_id` и `data_warnings` |
 | 02_indexes.sql | 7 индексов, включая индексы внешних ID игроков и команд |
 | 03_views.sql | 22 представления, включая V_Goalkeepers |
 | 04_triggers.sql | 39 триггеров аудита и проверки целостности |
 
 ## sql/analytics/
 Шесть SQL-кейсов: командная и индивидуальная статистика, EPV, игровые состояния, голевой вклад и трансферы.
+
+В `Players` хранятся `sofascore_player_id` и `xglab_player_id`; в `Teams` — `sofascore_team_id` и `xglab_team_id`. `GoalkeeperStats` также содержит `goals_prevented`.
 
 ## ETL workflow
 1. Подготовить исходные JSON SofaScore.
