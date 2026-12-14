@@ -69,7 +69,7 @@ ETL-процесс сочетает автоматический парсинг 
 
 Для сопоставления источников используются четыре внешних идентификатора: `sofascore_player_id` и `xglab_player_id` в таблице `Players`, а также `sofascore_team_id` и `xglab_team_id` в таблице `Teams`.
 
-Основной ETL-ноутбук: [python/direct_sqlite_etl.ipynb](python/direct_sqlite_etl.ipynb). Старый [python/json_to_excel.ipynb](python/json_to_excel.ipynb) оставлен как архив предыдущего процесса.
+Основной ETL-ноутбук: [python/direct_sqlite_etl.ipynb](python/direct_sqlite_etl.ipynb). Устаревший блокнот `json_to_excel.ipynb` удалён: он дублировал прежний процесс загрузки. Актуальный процесс описан в `direct_sqlite_etl.ipynb`.
 
 ## Структура базы данных
 
