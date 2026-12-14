@@ -1,5 +1,4 @@
-# Изображения документации
+# Documentation images
 
-- **schema.svg** — актуальная ER-диаграмма поверх прежнего детального оформления. Добавлены `GoalkeeperStats.goals_prevented` и таблица `data_warnings`; схема используется в английском и русском README.
-- **schema.png** — исходное растровое изображение, сохранённое как фон для векторных обновлений.
-
+- **schema.svg** — readable high-resolution ER diagram generated from the current SQLite DDL. Includes all 17 tables, primary/foreign/unique keys, and relationships. The Players table explicitly shows `sofascore_player_id` and `xglab_player_id`; Teams shows `sofascore_team_id` and `xglab_team_id`. Also includes `GoalkeeperStats.goals_prevented` and `data_warnings`.
+- **schema.png** — retained as the original raster reference; the README uses the updated SVG.
