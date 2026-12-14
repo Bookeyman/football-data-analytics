@@ -30,7 +30,7 @@ The project currently focuses on the Russian Premier League (RPL), with a separa
 | SQL | JOIN, CTE, Window Functions, Views, Triggers, Aggregations |
 | Data processing | Python, pandas |
 | Visualisation | Metabase, Matplotlib |
-| Data preparation | Microsoft Excel |
+| Optional data review | Microsoft Excel |
 | Database management | DB Browser for SQLite |
 | Notebooks | Jupyter Notebook, Google Colab |
 
@@ -132,7 +132,7 @@ football-data-analytics/
 │
 ├── docs/
 │   └── images/
-│       └── schema.png
+│       └── schema.svg
 │
 ├── python/
 │   ├── direct_sqlite_etl.ipynb
