@@ -1,14 +1,53 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1000" viewBox="0 0 1500 1000"><rect width="1500" height="1000" fill="#fff"/><style>.h{font:700 28px Arial;fill:#172033}.s{font:15px Arial;fill:#566477}.b{fill:#f7fbff;stroke:#6689b4;stroke-width:2}.t{fill:#dce9f8;stroke:#6689b4;stroke-width:2}.n{font:700 18px Arial;fill:#172033}.f{font:14px monospace;fill:#26364b}.l{stroke:#8b9bb0;stroke-width:2;fill:none}</style><text x="40" y="45" class="h">Football Data Analytics — SQLite ERD</text><text x="40" y="72" class="s">FA_Premier_League.db • 17 tables • 22 views • 39 triggers • 7 indexes</text><path class="l" d="M250 210V260H750V310 M750 210V310 M1250 210V260H750 M250 470V520H750V570 M750 470V570 M1250 470V520H750 M750 730V780 M250 730V780H750 M1250 730V780H750"/>
-<g transform="translate(30 105)"><rect class="b" width="440" height="105" rx="8"/><rect class="t" width="440" height="34"/><text class="n" x="14" y="24">Players</text><text class="f" x="14" y="58">PK player_id • UQ sofascore_player_id</text><text class="f" x="14" y="82">UQ xglab_player_id • player_name • city_id</text></g>
-<g transform="translate(530 105)"><rect class="b" width="440" height="105" rx="8"/><rect class="t" width="440" height="34"/><text class="n" x="14" y="24">Teams</text><text class="f" x="14" y="58">PK team_id • UQ sofascore_team_id</text><text class="f" x="14" y="82">UQ xglab_team_id • team_name • city_id</text></g>
-<g transform="translate(1030 105)"><rect class="b" width="440" height="105" rx="8"/><rect class="t" width="440" height="34"/><text class="n" x="14" y="24">Matches</text><text class="f" x="14" y="58">PK match_id • FK team1_id / team2_id</text><text class="f" x="14" y="82">match_date • season • referee_id • stadium_id</text></g>
-<g transform="translate(30 310)"><rect class="b" width="440" height="160" rx="8"/><rect class="t" width="440" height="34"/><text class="n" x="14" y="24">PlayerStats</text><text class="f" x="14" y="58">PK player_stat_id • FK match_id</text><text class="f" x="14" y="82">FK player_id • FK team_id • minutes_played</text><text class="f" x="14" y="106">goals • assists • xG/xA • passing • duels</text><text class="f" x="14" y="130">defending • carrying • tracking • rating</text></g>
-<g transform="translate(530 310)"><rect class="b" width="440" height="160" rx="8"/><rect class="t" width="440" height="34"/><text class="n" x="14" y="24">MatchStats</text><text class="f" x="14" y="58">PK match_stats_id • FK match_id/team_id</text><text class="f" x="14" y="82">goals • xG • possession • shots • passes</text><text class="f" x="14" y="106">duels • dribbles • distance • final-third entries</text><text class="f" x="14" y="130">Two team records per completed match</text></g>
-<g transform="translate(1030 310)"><rect class="b" width="440" height="160" rx="8"/><rect class="t" width="440" height="34"/><text class="n" x="14" y="24">xGLab</text><text class="f" x="14" y="58">PK xglab_id • FK player_stat_id</text><text class="f" x="14" y="82">EPV carrying • open play • set pieces</text><text class="f" x="14" y="106">Direct metrics API ingestion</text><text class="f" x="14" y="130">Linked to PlayerStats via player_stat_id</text></g>
-<g transform="translate(30 570)"><rect class="b" width="440" height="160" rx="8"/><rect class="t" width="440" height="34"/><text class="n" x="14" y="24">PlayerActions / PlayerTeams</text><text class="f" x="14" y="58">Actions: FK match_id/player_id/team_id</text><text class="f" x="14" y="82">action_type • minute • assist • pre-assist</text><text class="f" x="14" y="106">PlayerTeams: player/team contract history</text><text class="f" x="14" y="130">contract dates • transfer types and fees</text></g>
-<g transform="translate(530 570)"><rect class="b" width="440" height="160" rx="8"/><rect class="t" width="440" height="34"/><text class="n" x="14" y="24">GoalkeeperStats / Standings</text><text class="f" x="14" y="58">GoalkeeperStats: FK player_stat_id</text><text class="f" x="14" y="82">saves • goals_prevented • punches • penalties</text><text class="f" x="14" y="106">Standings: season • FK team_id • place</text></g>
-<g transform="translate(1030 570)"><rect class="b" width="440" height="160" rx="8"/><rect class="t" width="440" height="34"/><text class="n" x="14" y="24">Reference entities</text><text class="f" x="14" y="58">Cities • Referees • Stadiums</text><text class="f" x="14" y="82">Coaches • CoachTeams</text><text class="f" x="14" y="106">Team / player / coach relationships</text></g>
-<g transform="translate(30 780)"><rect class="b" width="440" height="120" rx="8"/><rect class="t" width="440" height="34"/><text class="n" x="14" y="24">audit_log</text><text class="f" x="14" y="58">INSERT / UPDATE / DELETE audit trail</text><text class="f" x="14" y="82">old_values • new_values • changed_at</text></g>
-<g transform="translate(530 780)"><rect class="b" width="440" height="120" rx="8"/><rect class="t" width="440" height="34"/><text class="n" x="14" y="24">data_warnings</text><text class="f" x="14" y="58">ETL / data-quality warnings</text><text class="f" x="14" y="82">table_name • row_id • message • created_at</text></g>
-<g transform="translate(1030 780)"><rect class="b" width="440" height="120" rx="8"/><rect class="t" width="440" height="34"/><text class="n" x="14" y="24">Coaches / CoachTeams</text><text class="f" x="14" y="58">Coach assignments by team and date</text><text class="f" x="14" y="82">contract_start • contract_end</text></g>
-<text x="40" y="950" class="s">Foreign keys connect match, player, team, venue and staff entities. Analytical views and audit triggers are maintained separately.</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1086" height="2048" viewBox="0 0 1086 2048">
+  <image href="schema.png" x="0" y="0" width="1086" height="2048"/>
+  <style>
+    .outline{stroke:#9b9b9b;stroke-width:1;fill:#fff}
+    .gkhead{fill:#e3d8e8;stroke:#9b9b9b;stroke-width:1}
+    .audithead{fill:#f1f1f1;stroke:#9b9b9b;stroke-width:1}
+    .rowline{stroke:#b0b0b0;stroke-width:.8}
+    .key{font:10px Arial,sans-serif;fill:#111}
+    .field{font:11px Arial,sans-serif;fill:#111}
+    .title{font:bold 12px Arial,sans-serif;fill:#111}
+  </style>
+
+  <!-- Rebuilt GoalkeeperStats table: includes goals_prevented from the current DDL. -->
+  <rect class="outline" x="920" y="637" width="165" height="405"/>
+  <rect class="gkhead" x="920" y="637" width="165" height="27"/>
+  <text class="title" x="1002.5" y="655" text-anchor="middle">GoalkeeperStats</text>
+  <line class="rowline" x1="958" y1="664" x2="958" y2="1042"/>
+  <line class="rowline" x1="920" y1="691" x2="1085" y2="691"/>
+  <line class="rowline" x1="920" y1="718" x2="1085" y2="718"/>
+  <text class="key" x="925" y="682">PK</text>
+  <text class="field" x="964" y="682" text-decoration="underline">goalkeeper_stat_id</text>
+  <text class="key" x="925" y="709">FK</text>
+  <text class="field" x="964" y="709">player_stat_id</text>
+  <g class="field">
+    <text x="964" y="736">saves</text>
+    <text x="964" y="763">goals_prevented</text>
+    <text x="964" y="790">punches</text>
+    <text x="964" y="817">runs_out</text>
+    <text x="964" y="844">runs_out_succ</text>
+    <text x="964" y="871">high_claims</text>
+    <text x="964" y="898">saves_f_inside_box</text>
+    <text x="964" y="925">errors_lead_to_shot</text>
+    <text x="964" y="952">errors_lead_to_goal</text>
+    <text x="964" y="979">penalties_saved</text>
+    <text x="964" y="1006">penalties_missed</text>
+    <text x="964" y="1033">penalties_total</text>
+  </g>
+
+  <!-- New supporting/audit table added to the current schema. -->
+  <rect class="outline" x="920" y="1305" width="165" height="162"/>
+  <rect class="audithead" x="920" y="1305" width="165" height="27"/>
+  <text class="title" x="1002.5" y="1323" text-anchor="middle">data_warnings</text>
+  <line class="rowline" x1="958" y1="1332" x2="958" y2="1467"/>
+  <line class="rowline" x1="920" y1="1359" x2="1085" y2="1359"/>
+  <text class="key" x="925" y="1350">PK</text>
+  <text class="field" x="964" y="1350" text-decoration="underline">warning_id</text>
+  <g class="field">
+    <text x="964" y="1386">table_name</text>
+    <text x="964" y="1413">row_id</text>
+    <text x="964" y="1440">message</text>
+    <text x="964" y="1460">created_at</text>
+  </g>
+</svg>
