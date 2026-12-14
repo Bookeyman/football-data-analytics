@@ -17,7 +17,7 @@ The project currently focuses on the Russian Premier League (RPL), with a separa
 - **Relational database design:** SQLite database with tables for matches, teams, players, player statistics, match statistics and related reference data.
 - **SQL analytics:** Analytical queries and views using JOINs, CTEs, window functions, aggregations and subqueries.
 - **Database auditing:** SQLite triggers record data changes and maintain an audit history.
-- **Data processing:** Python loads PlayerStats and MatchStats JSON directly into SQLite; xGLab metrics are retrieved from the xGLab API.
+- **Data processing:** Python prepares PlayerStats in XLSX for manual completion before importing them into SQLite; MatchStats JSON is loaded directly into SQLite, while xGLab metrics are retrieved from the site's API.
 - **Player analysis:** Player performance evaluation, statistical comparisons and radar visualisations.
 - **Team and match analysis:** Reports comparing teams and their recent head-to-head performance.
 - **Dashboards:** Football statistics visualised in Metabase.
@@ -36,15 +36,19 @@ The project currently focuses on the Russian Premier League (RPL), with a separa
 
 ## Data Processing Workflow
 
-The current workflow combines manual data collection with Python-based processing:
+The ETL process combines automated parsing with a deliberate manual review step for player-level fields:
 
-1. Prepare SofaScore match/player JSON files.
-2. Parse PlayerStats and write records directly to SQLite, resolving entities through source-specific IDs.
-3. Match xGLab fixtures using GET /api/matches and retrieve player minutes/EPV metrics through its API.
-4. Parse MatchStats JSON and insert team-level match records directly into SQLite; XLSX is no longer an intermediate step.
-5. Run SQL validation, use analytical views, and build reports in Metabase/Python.
+1. Prepare SofaScore JSON files for matches and players.
+2. Parse PlayerStats JSON into an XLSX workbook. During this step, the notebook queries the xGLab API internally to match the fixture and obtain player minutes.
+3. Complete the PlayerStats workbook manually: enter player positions on the pitch and review/fill penalty and card fields that require manual input.
+4. Import the completed PlayerStats XLSX into SQLite. The spreadsheet is therefore an intentional intermediate stage for PlayerStats, not a legacy or optional export.
+5. Parse MatchStats JSON and insert the two team rows for each match directly into SQLite. MatchStats does not pass through XLSX.
+6. Run the xGLab ETL cell. It requests the season's fixture list itself from `GET /api/matches`, maps xGLab fixtures to database matches using team IDs and dates, requests player metrics, and inserts EPV values into `xGLab`. No separate match-list file is prepared or supplied manually.
+7. Validate the loaded data, then use SQL views and build reports in Metabase or Python.
 
-Source JSON preparation and season/API configuration remain manual prerequisites, but the statistics import path no longer depends on Excel.
+The notebook uses four cross-source identifiers: `sofascore_player_id` and `xglab_player_id` in `Players`, plus `sofascore_team_id` and `xglab_team_id` in `Teams`. These IDs make player/team matching more reliable than name-only matching.
+
+Main ETL notebook: [python/direct_sqlite_etl.ipynb](python/direct_sqlite_etl.ipynb). The older [python/json_to_excel.ipynb](python/json_to_excel.ipynb) is retained as a legacy workflow.
 
 ## Database
 
@@ -132,7 +136,7 @@ football-data-analytics/
 │
 ├── docs/
 │   └── images/
-│       └── schema.svg
+│       └── schema.png
 │
 ├── python/
 │   ├── direct_sqlite_etl.ipynb
