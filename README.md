@@ -73,7 +73,7 @@ The SQL scripts are located in `sql/database/`:
 
 Database schema diagram:
 
-![Database schema](docs/images/schema.png)
+![Database schema](docs/images/schema.svg)
 
 ## Analytical Examples
 
@@ -136,7 +136,7 @@ football-data-analytics/
 │
 ├── docs/
 │   └── images/
-│       └── schema.png
+│       └── schema.svg
 │
 ├── python/
 │   ├── direct_sqlite_etl.ipynb
