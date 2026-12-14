@@ -1,4 +1,5 @@
 -- Indexes extracted from the current FA_Premier_League.db schema.
+-- Snapshot: FA_Premier_League.db; 7 indexes, including indexes for player source IDs.
 CREATE INDEX idx_matches_season_round ON Matches(season, match_round);
 CREATE INDEX idx_players_name_nocase ON Players(player_name COLLATE NOCASE);
 CREATE INDEX idx_players_sofascore_id ON Players(sofascore_player_id);
