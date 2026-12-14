@@ -1,4 +1,5 @@
 -- TRIGGER DEFINITIONS
+-- Snapshot: FA_Premier_League.db; 39 triggers, including audit logging and integrity checks.
 -- Extracted from the supplied FA_Premier_League.db database.
 -- DDL only: no personal/raw match data is included.
 
