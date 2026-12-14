@@ -2,7 +2,7 @@
 
 [Русская версия README](README_RU.md)
 
-A personal football data analytics project focused on collecting, processing, storing and analysing football statistics using SQL, SQLite, Python and Metabase.
+A personal football data analytics project focused on collecting, processing, storing and analysing football statistics using SQL, SQLite, Python, REST APIs and Metabase.
 
 The project started as an Excel spreadsheet in 2020 and gradually evolved into a relational database and a set of analytical tools for exploring team and player performance.
 
@@ -17,7 +17,7 @@ The project currently focuses on the Russian Premier League (RPL), with a separa
 - **Relational database design:** SQLite database with tables for matches, teams, players, player statistics, match statistics and related reference data.
 - **SQL analytics:** Analytical queries and views using JOINs, CTEs, window functions, aggregations and subqueries.
 - **Database auditing:** SQLite triggers record data changes and maintain an audit history.
-- **Data processing:** Python and pandas scripts transform downloaded JSON files into structured Excel files for further validation and database import.
+- **Data processing:** Python loads PlayerStats and MatchStats JSON directly into SQLite; xGLab metrics are retrieved from the xGLab API.
 - **Player analysis:** Player performance evaluation, statistical comparisons and radar visualisations.
 - **Team and match analysis:** Reports comparing teams and their recent head-to-head performance.
 - **Dashboards:** Football statistics visualised in Metabase.
@@ -38,24 +38,22 @@ The project currently focuses on the Russian Premier League (RPL), with a separa
 
 The current workflow combines manual data collection with Python-based processing:
 
-1. Download match and player data in JSON format from the selected data sources.
-2. Process and transform JSON files using Python and pandas.
-3. Export structured datasets to Excel.
-4. Review and prepare the resulting files.
-5. Import the prepared data into the SQLite database.
-6. Use SQL queries and views to analyse the data.
-7. Build reports and visualisations using Metabase and Python.
+1. Prepare SofaScore match/player JSON files.
+2. Parse PlayerStats and write records directly to SQLite, resolving entities through source-specific IDs.
+3. Match xGLab fixtures using GET /api/matches and retrieve player minutes/EPV metrics through its API.
+4. Parse MatchStats JSON and insert team-level match records directly into SQLite; XLSX is no longer an intermediate step.
+5. Run SQL validation, use analytical views, and build reports in Metabase/Python.
 
-The data preparation and database loading process is partially manual. Full end-to-end ETL automation is not currently implemented.
+Source JSON preparation and season/API configuration remain manual prerequisites, but the statistics import path no longer depends on Excel.
 
 ## Database
 
-The local SQLite database contains:
+The current EPL SQLite schema snapshot contains:
 
-- 16 tables
+- 17 tables
 - 22 views
 - 39 triggers
-- 5 indexes
+- 7 indexes
 - More than 65,000 audit log records
 
 The database file itself is not included in this repository. SQL scripts are provided to demonstrate the database structure and implementation.
@@ -71,7 +69,7 @@ The SQL scripts are located in `sql/database/`:
 
 Database schema diagram:
 
-![Database schema](docs/images/schema.png)
+![Database schema](docs/images/schema.svg)
 
 ## Analytical Examples
 
@@ -137,7 +135,7 @@ football-data-analytics/
 │       └── schema.png
 │
 ├── python/
-│   ├── json_to_excel.ipynb
+│   ├── direct_sqlite_etl.ipynb
 │   ├── match_report.ipynb
 │   ├── radar.ipynb
 │   └── weather.ipynb
@@ -159,6 +157,10 @@ football-data-analytics/
 ├── .gitignore
 └── README.md
 ```
+
+### Source identifiers and data quality
+
+Players includes sofascore_player_id and xglab_player_id; Teams includes sofascore_team_id and xglab_team_id. These external identifiers make cross-source matching more reliable than name-only joins. The database also includes data_warnings for ETL/data-quality diagnostics. GoalkeeperStats includes goals_prevented, and fractional expected/movement metrics use REAL columns.
 
 ## Data Sources
 
