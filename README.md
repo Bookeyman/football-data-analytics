@@ -41,12 +41,12 @@ The ETL process combines automated parsing with a deliberate manual review step 
 1. Prepare SofaScore JSON files for matches and players.
 2. Parse PlayerStats JSON into an XLSX workbook. During this step, the notebook queries the xGLab API internally to match the fixture and obtain player minutes.
 3. Complete the PlayerStats workbook manually: enter player positions on the pitch and review/fill penalty and card fields that require manual input.
-4. Import the completed PlayerStats XLSX into SQLite. The spreadsheet is therefore an intentional intermediate stage for PlayerStats, not a legacy or optional export.
+4. Import the completed PlayerStats XLSX into SQLite. The spreadsheet is an intentional intermediate stage for PlayerStats.
 5. Parse MatchStats JSON and insert the two team rows for each match directly into SQLite. MatchStats does not pass through XLSX.
 6. Run the xGLab ETL cell. It requests the season's fixture list itself from `GET /api/matches`, maps xGLab fixtures to database matches using team IDs and dates, requests player metrics, and inserts EPV values into `xGLab`. No separate match-list file is prepared or supplied manually.
 7. Validate the loaded data, then use SQL views and build reports in Metabase or Python.
 
-The notebook uses four cross-source identifiers: `sofascore_player_id` and `xglab_player_id` in `Players`, plus `sofascore_team_id` and `xglab_team_id` in `Teams`. These IDs make player/team matching more reliable than name-only matching.
+Cross-source matching uses `sofascore_player_id` and `xglab_player_id` in `Players`, plus `sofascore_team_id` and `xglab_team_id` in `Teams`.
 
 Main ETL notebook: [python/direct_sqlite_etl.ipynb](python/direct_sqlite_etl.ipynb). The older [python/json_to_excel.ipynb](python/json_to_excel.ipynb) is retained as a legacy workflow.
 
