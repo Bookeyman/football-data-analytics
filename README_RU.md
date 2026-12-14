@@ -50,7 +50,7 @@
 | SQL | JOIN, CTE, оконные функции, VIEW, триггеры, агрегаты |
 | Обработка данных | Python, pandas |
 | Визуализация | Metabase, Matplotlib |
-| Подготовка данных | Microsoft Excel |
+| Дополнительная проверка данных | Microsoft Excel (опционально) |
 | Работа с БД | DB Browser for SQLite |
 | Среда разработки | Jupyter Notebook, Google Colab |
 | Контроль версий | Git, GitHub |
