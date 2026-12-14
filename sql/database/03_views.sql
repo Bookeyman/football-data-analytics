@@ -1,5 +1,5 @@
 -- VIEW DEFINITIONS
--- Extracted from the supplied rpl.db database.
+-- Extracted from the supplied FA_Premier_League.db database.
 -- DDL only: no personal/raw match data is included.
 
 CREATE VIEW V_AVG AS
@@ -1255,3 +1255,24 @@ ORDER BY
   (ts.goals_for - ts.goals_against) DESC,
   ts.goals_for DESC;
 
+
+
+-- Goalkeeper summary for the latest season.
+CREATE VIEW V_Goalkeepers AS
+WITH PlayerMatches AS (
+ SELECT ps.player_id,p.player_name,ps.match_id,ps.team_id
+ FROM PlayerStats ps JOIN Players p ON ps.player_id=p.player_id
+ JOIN Matches m ON ps.match_id=m.match_id
+ WHERE ps.position_on_field='GK' AND m.season=(SELECT MAX(season) FROM Matches)
+), MatchOutcomes AS (
+ SELECT pm.player_id,pm.player_name,pm.match_id,ms2.goals goals_conceded,ps.rating
+ FROM PlayerMatches pm
+ JOIN MatchStats ms1 ON pm.match_id=ms1.match_id AND pm.team_id=ms1.team_id
+ JOIN MatchStats ms2 ON pm.match_id=ms2.match_id AND pm.team_id<>ms2.team_id
+ JOIN PlayerStats ps ON ps.match_id=pm.match_id AND ps.player_id=pm.player_id
+)
+SELECT player_name,COUNT(*) matches_played,SUM(goals_conceded) goals_conceded,
+ SUM(CASE WHEN goals_conceded=0 THEN 1 ELSE 0 END) clean_sheets,
+ ROUND(100.0*SUM(CASE WHEN goals_conceded=0 THEN 1 ELSE 0 END)/NULLIF(COUNT(*),0),2) clean_sheet_percentage,
+ ROUND(AVG(rating),2) rating
+FROM MatchOutcomes GROUP BY player_id,player_name ORDER BY clean_sheets DESC;
