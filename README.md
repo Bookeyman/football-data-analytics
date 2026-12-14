@@ -54,7 +54,7 @@ The current EPL SQLite schema snapshot contains:
 - 22 views
 - 39 triggers
 - 7 indexes
-- More than 65,000 audit log records
+- 110,537 audit log records
 
 The database file itself is not included in this repository. SQL scripts are provided to demonstrate the database structure and implementation.
 
