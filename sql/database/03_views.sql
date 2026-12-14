@@ -1,4 +1,5 @@
 -- VIEW DEFINITIONS
+-- Snapshot: FA_Premier_League.db; 22 analytical and supporting views.
 -- Extracted from the supplied FA_Premier_League.db database.
 -- DDL only: no personal/raw match data is included.
 
