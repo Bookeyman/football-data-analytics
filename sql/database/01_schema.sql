@@ -1,5 +1,5 @@
 -- TABLE DEFINITIONS
--- Extracted from the supplied rpl.db database.
+-- Extracted from the supplied FA_Premier_League.db database.
 -- DDL only: no personal/raw match data is included.
 
 CREATE TABLE "Cities" (
@@ -34,21 +34,12 @@ CREATE TABLE Coaches (
 );
 
 CREATE TABLE "GoalkeeperStats" (
-	"goalkeeper_stat_id"	INTEGER,
-	"player_stat_id"	INTEGER,
-	"saves"	INTEGER,
-	"punches"	INTEGER,
-	"runs_out"	INTEGER,
-	"runs_out_succ"	INTEGER,
-	"high_claims"	INTEGER,
-	"saves_f_inside_box"	INTEGER,
-	"errors_lead_to_shot"	INTEGER,
-	"errors_lead_to_goal"	INTEGER,
-	"penalties_saved"	INTEGER,
-	"penalties_missed"	INTEGER,
-	"penalties_total"	INTEGER,
-	PRIMARY KEY("goalkeeper_stat_id"),
-	FOREIGN KEY("player_stat_id") REFERENCES "PlayerStats"("player_stat_id")
+ goalkeeper_stat_id INTEGER PRIMARY KEY AUTOINCREMENT, player_stat_id INTEGER,
+ saves INTEGER, goals_prevented REAL, punches INTEGER, runs_out INTEGER,
+ runs_out_succ INTEGER, high_claims INTEGER, saves_f_inside_box INTEGER,
+ errors_lead_to_shot INTEGER, errors_lead_to_goal INTEGER,
+ penalties_saved INTEGER, penalties_missed INTEGER, penalties_total INTEGER,
+ FOREIGN KEY(player_stat_id) REFERENCES PlayerStats(player_stat_id)
 );
 
 CREATE TABLE "MatchStats" (
@@ -107,7 +98,7 @@ CREATE TABLE "Matches" (
 	"match_date"	DATE,
 	"match_time"	TIME,
 	"season"	INTEGER,
-	"referee_id"	TEXT,
+	"referee_id"	INTEGER,
 	"stadium_id"	INTEGER,
 	"match_attendance"	INTEGER,
 	"match_round"	INTEGER,
@@ -150,10 +141,10 @@ CREATE TABLE "PlayerStats" (
 	"yellow_card"	BOOLEAN,
 	"second_yellow_card"	BOOLEAN,
 	"red_card"	BOOLEAN,
-	"xg"	INTEGER,
-	"xa"	INTEGER,
-	"xGChain"	INTEGER,
-	"xGBuildup"	INTEGER,
+	"xg"	REAL,
+	"xa"	REAL,
+	"xGChain"	REAL,
+	"xGBuildup"	REAL,
 	"clearances"	INTEGER,
 	"recovery"	INTEGER,
 	"blocked_shots"	INTEGER,
@@ -236,19 +227,12 @@ CREATE TABLE "PlayerTeams" (
 );
 
 CREATE TABLE "Players" (
-	"player_id"	INTEGER,
-	"player_number"	INTEGER,
-	"player_name"	TEXT UNIQUE,
-	"player_dob"	DATE,
-	"player_position"	TEXT,
-	"player_national"	TEXT,
-	"city_id"	INTEGER,
-	"school"	TEXT,
-	"player_height"	INTEGER,
-	"player_foot"	TEXT,
-	"player_value"	REAL, 'sofascore_name' TEXT, 'xglab_name' TEXT,
-	PRIMARY KEY("player_id" AUTOINCREMENT),
-	FOREIGN KEY("city_id") REFERENCES "Cities"("city_id")
+ player_id INTEGER PRIMARY KEY AUTOINCREMENT,
+ sofascore_player_id INTEGER UNIQUE, xglab_player_id TEXT UNIQUE,
+ player_name TEXT UNIQUE NOT NULL, player_dob DATE, player_position TEXT,
+ player_national TEXT, city_id INTEGER, school TEXT, player_height INTEGER,
+ player_foot TEXT, player_value REAL,
+ FOREIGN KEY(city_id) REFERENCES Cities(city_id)
 );
 
 CREATE TABLE "Referees" (
@@ -285,14 +269,11 @@ CREATE TABLE "Standings" (
 );
 
 CREATE TABLE "Teams" (
-	"team_id"	INTEGER,
-	"team_name"	TEXT,
-	"team_president"	TEXT,
-	"team_foundation_year"	INTEGER,
-	"city_id"	INTEGER,
-	"league_level"	INTEGER, pop_tg INTEGER, pop_yt INTEGER, pop_ig INTEGER,
-	PRIMARY KEY("team_id" AUTOINCREMENT),
-	FOREIGN KEY("city_id") REFERENCES "Cities"("city_id")
+ team_id INTEGER PRIMARY KEY AUTOINCREMENT,
+ sofascore_team_id INTEGER UNIQUE, xglab_team_id TEXT UNIQUE,
+ team_name TEXT, team_president TEXT, team_foundation_year INTEGER,
+ city_id INTEGER, league_level INTEGER, pop_tg INTEGER, pop_yt INTEGER, pop_ig INTEGER,
+ FOREIGN KEY(city_id) REFERENCES Cities(city_id)
 );
 
 CREATE TABLE audit_log (
@@ -328,3 +309,10 @@ CREATE TABLE "xGLab" (
 	FOREIGN KEY("player_stat_id") REFERENCES "PlayerStats"("player_stat_id")
 );
 
+
+
+CREATE TABLE data_warnings (
+ warning_id INTEGER PRIMARY KEY AUTOINCREMENT,
+ table_name TEXT, row_id INTEGER, message TEXT,
+ created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
