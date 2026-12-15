@@ -73,7 +73,7 @@ The SQL scripts are located in `sql/database/`:
 
 Database schema diagram:
 
-![Database schema](docs/images/schema.svg)
+![Database schema](https://github.com/user-attachments/assets/f3ab1213-5430-4028-a65d-8b6667229c15)
 
 ## Analytical Examples
 
