@@ -85,7 +85,7 @@ ETL-процесс сочетает автоматический парсинг 
 
 Диаграмма структуры:
 
-![Схема базы данных](docs/images/schema.svg)
+![Схема базы данных](https://github.com/user-attachments/assets/f3ab1213-5430-4028-a65d-8b6667229c15)
 
 SQL-скрипты базы находятся в каталоге [sql/database](sql/database/):
 
