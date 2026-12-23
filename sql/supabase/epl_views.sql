@@ -56,7 +56,7 @@ PositionStats AS (
 )
 -- ЭТАП 3: Финальная сборка, фильтрация и вывод
 SELECT
-	RANK() over(order by final_avg_rating desc) AS "#",
+	RANK() over(order by final_avg_rating DESC NULLS LAST) AS "#",
     ep.player_name,
     player_dob,
 	(SELECT STRING_AGG((position_data)::text, ', ') FROM (
@@ -64,7 +64,7 @@ SELECT
     FROM PositionStats ps_inner
     WHERE ps_inner.player_id = ep.player_id
       AND ps_inner.games_on_position > (SELECT max(match_round)/7 FROM epl.playerstats NATURAL join epl.matches where season =(SELECT s FROM Seas))
-    ORDER BY ps_inner.games_on_position DESC
+    ORDER BY ps_inner.games_on_position DESC NULLS LAST
 ) AS position_rows) AS popular_positions,
     matches,
     minutes,
@@ -72,94 +72,94 @@ SELECT
     assists,
     goals + assists AS "g+a",
     ROUND((ep.final_avg_rating)::numeric, 2) AS avg_rating, -- Берем рейтинг из ЭТАПА 1
-    ROUND((shots)::numeric, 1) || case when (RANK() over(order by shots desc) * 100.0 / cnt) < 5 then '(S)'
-					 when (RANK() over(order by shots desc) * 100.0 / cnt) between 5 and 10 then '(A)'
-					 when (RANK() over(order by shots desc) * 100.0 / cnt) between 10 and 35 then '(B)'
-					 when (RANK() over(order by shots desc) * 100.0 / cnt) between 35 and 66 then '(C)'
+    ROUND((shots)::numeric, 1) || case when (RANK() over(order by shots DESC NULLS LAST) * 100.0 / cnt) < 5 then '(S)'
+					 when (RANK() over(order by shots DESC NULLS LAST) * 100.0 / cnt) between 5 and 10 then '(A)'
+					 when (RANK() over(order by shots DESC NULLS LAST) * 100.0 / cnt) between 10 and 35 then '(B)'
+					 when (RANK() over(order by shots DESC NULLS LAST) * 100.0 / cnt) between 35 and 66 then '(C)'
 					 else '(D)'
 					 end AS shots,
-    ROUND((on_target)::numeric, 1) || case when (RANK() over(order by on_target desc) * 100.0 / cnt) < 5 then '(S)'
-					 when (RANK() over(order by on_target desc) * 100.0 / cnt) between 5 and 10 then '(A)'
-					 when (RANK() over(order by on_target desc) * 100.0 / cnt) between 10 and 35 then '(B)'
-					 when (RANK() over(order by on_target desc) * 100.0 / cnt) between 35 and 66 then '(C)'
+    ROUND((on_target)::numeric, 1) || case when (RANK() over(order by on_target DESC NULLS LAST) * 100.0 / cnt) < 5 then '(S)'
+					 when (RANK() over(order by on_target DESC NULLS LAST) * 100.0 / cnt) between 5 and 10 then '(A)'
+					 when (RANK() over(order by on_target DESC NULLS LAST) * 100.0 / cnt) between 10 and 35 then '(B)'
+					 when (RANK() over(order by on_target DESC NULLS LAST) * 100.0 / cnt) between 35 and 66 then '(C)'
 					 else '(D)'
 					 end AS on_target,
-    ROUND((key_passes)::numeric, 1) || case when (RANK() over(order by key_passes desc) * 100.0 / cnt) < 5 then '(S)'
-					 when (RANK() over(order by key_passes desc) * 100.0 / cnt) between 5 and 10 then '(A)'
-					 when (RANK() over(order by key_passes desc) * 100.0 / cnt) between 10 and 35 then '(B)'
-					 when (RANK() over(order by key_passes desc) * 100.0 / cnt) between 35 and 66 then '(C)'
+    ROUND((key_passes)::numeric, 1) || case when (RANK() over(order by key_passes DESC NULLS LAST) * 100.0 / cnt) < 5 then '(S)'
+					 when (RANK() over(order by key_passes DESC NULLS LAST) * 100.0 / cnt) between 5 and 10 then '(A)'
+					 when (RANK() over(order by key_passes DESC NULLS LAST) * 100.0 / cnt) between 10 and 35 then '(B)'
+					 when (RANK() over(order by key_passes DESC NULLS LAST) * 100.0 / cnt) between 35 and 66 then '(C)'
 					 else '(D)'
 					 end AS key_passes,
-     ROUND((passes_acc)::numeric, 1) || case when (RANK() over(order by passes_acc desc) * 100.0 / cnt) < 5 then '(S)'
-					 when (RANK() over(order by passes_acc desc) * 100.0 / cnt) between 5 and 10 then '(A)'
-					 when (RANK() over(order by passes_acc desc) * 100.0 / cnt) between 10 and 35 then '(B)'
-					 when (RANK() over(order by passes_acc desc) * 100.0 / cnt) between 35 and 66 then '(C)'
+     ROUND((passes_acc)::numeric, 1) || case when (RANK() over(order by passes_acc DESC NULLS LAST) * 100.0 / cnt) < 5 then '(S)'
+					 when (RANK() over(order by passes_acc DESC NULLS LAST) * 100.0 / cnt) between 5 and 10 then '(A)'
+					 when (RANK() over(order by passes_acc DESC NULLS LAST) * 100.0 / cnt) between 10 and 35 then '(B)'
+					 when (RANK() over(order by passes_acc DESC NULLS LAST) * 100.0 / cnt) between 35 and 66 then '(C)'
 					 else '(D)'
 					 end AS passes_acc,  
-     ROUND((pr_passes)::numeric, 1) || case when (RANK() over(order by pr_passes desc) * 100.0 / cnt) < 5 then '(S)'
-					 when (RANK() over(order by pr_passes desc) * 100.0 / cnt) between 5 and 10 then '(A)'
-					 when (RANK() over(order by pr_passes desc) * 100.0 / cnt) between 10 and 35 then '(B)'
-					 when (RANK() over(order by pr_passes desc) * 100.0 / cnt) between 35 and 66 then '(C)'
+     ROUND((pr_passes)::numeric, 1) || case when (RANK() over(order by pr_passes DESC NULLS LAST) * 100.0 / cnt) < 5 then '(S)'
+					 when (RANK() over(order by pr_passes DESC NULLS LAST) * 100.0 / cnt) between 5 and 10 then '(A)'
+					 when (RANK() over(order by pr_passes DESC NULLS LAST) * 100.0 / cnt) between 10 and 35 then '(B)'
+					 when (RANK() over(order by pr_passes DESC NULLS LAST) * 100.0 / cnt) between 35 and 66 then '(C)'
 					 else '(D)'
 					 end AS pr_passes,  
-    ROUND((crosses_acc)::numeric, 1) || case when (RANK() over(order by crosses_acc desc) * 100.0 / cnt) < 5 then '(S)'
-					 when (RANK() over(order by crosses_acc desc) * 100.0 / cnt) between 5 and 10 then '(A)'
-					 when (RANK() over(order by crosses_acc desc) * 100.0 / cnt) between 10 and 35 then '(B)'
-					 when (RANK() over(order by crosses_acc desc) * 100.0 / cnt) between 35 and 66 then '(C)'
+    ROUND((crosses_acc)::numeric, 1) || case when (RANK() over(order by crosses_acc DESC NULLS LAST) * 100.0 / cnt) < 5 then '(S)'
+					 when (RANK() over(order by crosses_acc DESC NULLS LAST) * 100.0 / cnt) between 5 and 10 then '(A)'
+					 when (RANK() over(order by crosses_acc DESC NULLS LAST) * 100.0 / cnt) between 10 and 35 then '(B)'
+					 when (RANK() over(order by crosses_acc DESC NULLS LAST) * 100.0 / cnt) between 35 and 66 then '(C)'
 					 else '(D)'
 					 end AS crosses_acc,
-    ROUND((dribbles)::numeric, 1) || case when (RANK() over(order by dribbles desc) * 100.0 / cnt) < 5 then '(S)'
-					 when (RANK() over(order by dribbles desc) * 100.0 / cnt) between 5 and 10 then '(A)'
-					 when (RANK() over(order by dribbles desc) * 100.0 / cnt) between 10 and 35 then '(B)'
-					 when (RANK() over(order by dribbles desc) * 100.0 / cnt) between 35 and 66 then '(C)'
+    ROUND((dribbles)::numeric, 1) || case when (RANK() over(order by dribbles DESC NULLS LAST) * 100.0 / cnt) < 5 then '(S)'
+					 when (RANK() over(order by dribbles DESC NULLS LAST) * 100.0 / cnt) between 5 and 10 then '(A)'
+					 when (RANK() over(order by dribbles DESC NULLS LAST) * 100.0 / cnt) between 10 and 35 then '(B)'
+					 when (RANK() over(order by dribbles DESC NULLS LAST) * 100.0 / cnt) between 35 and 66 then '(C)'
 					 else '(D)'
 					 end AS dribbles,
-    ROUND((pr_drib)::numeric, 1) || case when (RANK() over(order by pr_drib desc) * 100.0 / cnt) < 5 then '(S)'
-					 when (RANK() over(order by pr_drib desc) * 100.0 / cnt) between 5 and 10 then '(A)'
-					 when (RANK() over(order by pr_drib desc) * 100.0 / cnt) between 10 and 35 then '(B)'
-					 when (RANK() over(order by pr_drib desc) * 100.0 / cnt) between 35 and 66 then '(C)'
+    ROUND((pr_drib)::numeric, 1) || case when (RANK() over(order by pr_drib DESC NULLS LAST) * 100.0 / cnt) < 5 then '(S)'
+					 when (RANK() over(order by pr_drib DESC NULLS LAST) * 100.0 / cnt) between 5 and 10 then '(A)'
+					 when (RANK() over(order by pr_drib DESC NULLS LAST) * 100.0 / cnt) between 10 and 35 then '(B)'
+					 when (RANK() over(order by pr_drib DESC NULLS LAST) * 100.0 / cnt) between 35 and 66 then '(C)'
 					 else '(D)'
 					 end AS pr_drib,
-    ROUND((ground)::numeric, 1) || case when (RANK() over(order by ground desc) * 100.0 / cnt) < 5 then '(S)'
-					 when (RANK() over(order by ground desc) * 100.0 / cnt) between 5 and 10 then '(A)'
-					 when (RANK() over(order by ground desc) * 100.0 / cnt) between 10 and 35 then '(B)'
-					 when (RANK() over(order by ground desc) * 100.0 / cnt) between 35 and 66 then '(C)'
+    ROUND((ground)::numeric, 1) || case when (RANK() over(order by ground DESC NULLS LAST) * 100.0 / cnt) < 5 then '(S)'
+					 when (RANK() over(order by ground DESC NULLS LAST) * 100.0 / cnt) between 5 and 10 then '(A)'
+					 when (RANK() over(order by ground DESC NULLS LAST) * 100.0 / cnt) between 10 and 35 then '(B)'
+					 when (RANK() over(order by ground DESC NULLS LAST) * 100.0 / cnt) between 35 and 66 then '(C)'
 					 else '(D)'
 					 end AS ground,
-    ROUND((pr_ground)::numeric, 1) || case when (RANK() over(order by pr_ground desc) * 100.0 / cnt) < 5 then '(S)'
-					 when (RANK() over(order by pr_ground desc) * 100.0 / cnt) between 5 and 10 then '(A)'
-					 when (RANK() over(order by pr_ground desc) * 100.0 / cnt) between 10 and 35 then '(B)'
-					 when (RANK() over(order by pr_ground desc) * 100.0 / cnt) between 35 and 66 then '(C)'
+    ROUND((pr_ground)::numeric, 1) || case when (RANK() over(order by pr_ground DESC NULLS LAST) * 100.0 / cnt) < 5 then '(S)'
+					 when (RANK() over(order by pr_ground DESC NULLS LAST) * 100.0 / cnt) between 5 and 10 then '(A)'
+					 when (RANK() over(order by pr_ground DESC NULLS LAST) * 100.0 / cnt) between 10 and 35 then '(B)'
+					 when (RANK() over(order by pr_ground DESC NULLS LAST) * 100.0 / cnt) between 35 and 66 then '(C)'
 					 else '(D)'
 					 end AS pr_ground,
-    ROUND((aerial)::numeric, 1) || case when (RANK() over(order by aerial desc) * 100.0 / cnt) < 5 then '(S)'
-					 when (RANK() over(order by aerial desc) * 100.0 / cnt) between 5 and 10 then '(A)'
-					 when (RANK() over(order by aerial desc) * 100.0 / cnt) between 10 and 35 then '(B)'
-					 when (RANK() over(order by aerial desc) * 100.0 / cnt) between 35 and 66 then '(C)'
+    ROUND((aerial)::numeric, 1) || case when (RANK() over(order by aerial DESC NULLS LAST) * 100.0 / cnt) < 5 then '(S)'
+					 when (RANK() over(order by aerial DESC NULLS LAST) * 100.0 / cnt) between 5 and 10 then '(A)'
+					 when (RANK() over(order by aerial DESC NULLS LAST) * 100.0 / cnt) between 10 and 35 then '(B)'
+					 when (RANK() over(order by aerial DESC NULLS LAST) * 100.0 / cnt) between 35 and 66 then '(C)'
 					 else '(D)'
 					 end AS aerial,
-    ROUND((pr_aerial)::numeric, 1) || case when (RANK() over(order by pr_aerial desc) * 100.0 / cnt) < 5 then '(S)'
-					 when (RANK() over(order by pr_aerial desc) * 100.0 / cnt) between 5 and 10 then '(A)'
-					 when (RANK() over(order by pr_aerial desc) * 100.0 / cnt) between 10 and 35 then '(B)'
-					 when (RANK() over(order by pr_aerial desc) * 100.0 / cnt) between 35 and 66 then '(C)'
+    ROUND((pr_aerial)::numeric, 1) || case when (RANK() over(order by pr_aerial DESC NULLS LAST) * 100.0 / cnt) < 5 then '(S)'
+					 when (RANK() over(order by pr_aerial DESC NULLS LAST) * 100.0 / cnt) between 5 and 10 then '(A)'
+					 when (RANK() over(order by pr_aerial DESC NULLS LAST) * 100.0 / cnt) between 10 and 35 then '(B)'
+					 when (RANK() over(order by pr_aerial DESC NULLS LAST) * 100.0 / cnt) between 35 and 66 then '(C)'
 					 else '(D)'
 					 end AS pr_aerial,
-    ROUND((tackles)::numeric, 1) || case when (RANK() over(order by tackles desc) * 100.0 / cnt) < 5 then '(S)'
-					 when (RANK() over(order by tackles desc) * 100.0 / cnt) between 5 and 10 then '(A)'
-					 when (RANK() over(order by tackles desc) * 100.0 / cnt) between 10 and 35 then '(B)'
-					 when (RANK() over(order by tackles desc) * 100.0 / cnt) between 35 and 66 then '(C)'
+    ROUND((tackles)::numeric, 1) || case when (RANK() over(order by tackles DESC NULLS LAST) * 100.0 / cnt) < 5 then '(S)'
+					 when (RANK() over(order by tackles DESC NULLS LAST) * 100.0 / cnt) between 5 and 10 then '(A)'
+					 when (RANK() over(order by tackles DESC NULLS LAST) * 100.0 / cnt) between 10 and 35 then '(B)'
+					 when (RANK() over(order by tackles DESC NULLS LAST) * 100.0 / cnt) between 35 and 66 then '(C)'
 					 else '(D)'
 					 end AS tackles,
-    ROUND((interceptions)::numeric, 1) || case when (RANK() over(order by interceptions desc) * 100.0 / cnt) < 5 then '(S)'
-					 when (RANK() over(order by interceptions desc) * 100.0 / cnt) between 5 and 10 then '(A)'
-					 when (RANK() over(order by interceptions desc) * 100.0 / cnt) between 10 and 35 then '(B)'
-					 when (RANK() over(order by interceptions desc) * 100.0 / cnt) between 35 and 66 then '(C)'
+    ROUND((interceptions)::numeric, 1) || case when (RANK() over(order by interceptions DESC NULLS LAST) * 100.0 / cnt) < 5 then '(S)'
+					 when (RANK() over(order by interceptions DESC NULLS LAST) * 100.0 / cnt) between 5 and 10 then '(A)'
+					 when (RANK() over(order by interceptions DESC NULLS LAST) * 100.0 / cnt) between 10 and 35 then '(B)'
+					 when (RANK() over(order by interceptions DESC NULLS LAST) * 100.0 / cnt) between 35 and 66 then '(C)'
 					 else '(D)'
 					 end AS interceptions,
-    ROUND((clearances)::numeric, 1) || case when (RANK() over(order by clearances desc) * 100.0 / cnt) < 5 then '(S)'
-					 when (RANK() over(order by clearances desc) * 100.0 / cnt) between 5 and 10 then '(A)'
-					 when (RANK() over(order by clearances desc) * 100.0 / cnt) between 10 and 35 then '(B)'
-					 when (RANK() over(order by clearances desc) * 100.0 / cnt) between 35 and 66 then '(C)'
+    ROUND((clearances)::numeric, 1) || case when (RANK() over(order by clearances DESC NULLS LAST) * 100.0 / cnt) < 5 then '(S)'
+					 when (RANK() over(order by clearances DESC NULLS LAST) * 100.0 / cnt) between 5 and 10 then '(A)'
+					 when (RANK() over(order by clearances DESC NULLS LAST) * 100.0 / cnt) between 10 and 35 then '(B)'
+					 when (RANK() over(order by clearances DESC NULLS LAST) * 100.0 / cnt) between 35 and 66 then '(C)'
 					 else '(D)'
 					 end AS clearances
 FROM EligiblePlayers ep -- Работаем только с игроками из ЭТАПА 1
@@ -170,7 +170,7 @@ WHERE EXISTS (
     WHERE ps.player_id = ep.player_id
       AND ps.games_on_position > (SELECT max(match_round)/7 FROM epl.playerstats NATURAL join epl.matches where season = (SELECT s FROM Seas))
 )
-ORDER BY avg_rating DESC;
+ORDER BY avg_rating DESC NULLS LAST;
 
 CREATE OR REPLACE VIEW epl.v_coachstats AS 
 WITH 
@@ -259,16 +259,16 @@ SELECT
 	ROUND((css.points  * 1.0  /   css.matches)::numeric, 2) point_per_mathes
 FROM CoachSeasonStats css NATURAL JOIN epl.teams
 ORDER BY 
-    point_per_mathes DESC,
-    css.points DESC,
-    css.wins DESC,
-    (css.goals_for - css.goals_against) DESC,
-    css.goals_for DESC;
+    point_per_mathes DESC NULLS LAST,
+    css.points DESC NULLS LAST,
+    css.wins DESC NULLS LAST,
+    (css.goals_for - css.goals_against) DESC NULLS LAST,
+    css.goals_for DESC NULLS LAST;
 
 CREATE OR REPLACE VIEW epl.v_domestictransfers AS
 -- Внутренние трансферы в лиге
 SELECT 
-row_number() over(order by p1.fee_in  desc) AS "№",
+row_number() over(order by p1.fee_in  DESC NULLS LAST) AS "№",
 player_name Игрок, t2.team_name Из, t1.team_name В, p1.fee_in ||' млн €' Цена, p1.contract_start Дата,
 CASE WHEN p1.contract_start between '2024-05-30' and '2024-09-30' then 'Лето 2024'
 	 WHEN p1.contract_start between '2024-10-30' and '2025-02-28' then 'Зима 2025'
@@ -280,7 +280,7 @@ FROM epl.playerteams p1 NATURAL JOIN epl.players
 JOIN epl.playerteams p2 on p1.player_id = p2.player_id and p1.contract_start = p2.contract_end and p1.team_id != p2.team_id
 join epl.teams t1 on t1.team_id = p1.team_id join epl.teams t2 on t2.team_id = p2.team_id 
 where p1.transfer_type_in = 'transfer'
-order by p1.fee_in desc;
+order by p1.fee_in DESC NULLS LAST;
 
 CREATE OR REPLACE VIEW epl.v_goalstats AS
 WITH Seas AS(
@@ -327,7 +327,7 @@ player_current_team AS (
         SELECT 
             pt.player_id,
             t.team_name,
-            ROW_NUMBER() OVER (PARTITION BY pt.player_id ORDER BY COALESCE(pt.contract_end, '9999-12-31') DESC) as rn
+            ROW_NUMBER() OVER (PARTITION BY pt.player_id ORDER BY COALESCE(pt.contract_end, '9999-12-31') DESC NULLS LAST) as rn
         FROM epl.playerteams pt
         JOIN epl.teams t ON pt.team_id = t.team_id
     ) ranked_teams
@@ -349,9 +349,9 @@ WHERE
     OR COALESCE(a.assist, 0) > 0 
     OR COALESCE(pa.preassist, 0) > 0
 ORDER BY 
-    goals DESC, 
-    assist DESC, 
-    preassist DESC;
+    goals DESC NULLS LAST, 
+    assist DESC NULLS LAST, 
+    preassist DESC NULLS LAST;
 
 CREATE OR REPLACE VIEW epl.v_ratingepv AS
 SELECT 
@@ -429,14 +429,14 @@ LEFT JOIN (
     WHERE 
         pt.contract_end IS NOT NULL
     ORDER BY 
-        pt.contract_end DESC
+        pt.contract_end DESC NULLS LAST
 ) AS last_team ON p.player_id = last_team.player_id
 WHERE 
     m.season = (SELECT max(season) FROM epl.matches)
 GROUP BY p.player_name, p.player_position, COALESCE(current_team.team_name, last_team.team_name)
 HAVING SUM(ps.minutes_played) > 500
 ORDER BY 
- total_90 DESC;
+ total_90 DESC NULLS LAST;
 
 CREATE OR REPLACE VIEW epl.v_tm_countries AS
 
@@ -448,7 +448,7 @@ sum(goals) Goals
 from epl.playerstats NATURAL JOIN epl.players NATURAL JOIN epl.matches
 where season = (SELECT max(season) FROM epl.matches)
 GROUP BY player_national
-ORDER BY 4 DESC;
+ORDER BY 4 DESC NULLS LAST;
 
 CREATE OR REPLACE VIEW epl.v_tm_fairplay AS
 
@@ -513,7 +513,7 @@ FROM epl.teams t
 LEFT JOIN TeamPlayerGoalsInSeason tpg ON t.team_id = tpg.team_id
 LEFT JOIN TeamOverallGoalsInSeason tog ON t.team_id = tog.team_id
 WHERE COALESCE(tog.total_overall_goals, 0) > 0
-ORDER BY "Total" DESC;
+ORDER BY "Total" DESC NULLS LAST;
 
 CREATE OR REPLACE VIEW epl.v_tm_goaldistributiontype AS
 
@@ -569,7 +569,7 @@ SELECT
 FROM epl.teams t
 LEFT JOIN TeamGoalsByType tgt ON t.team_id = tgt.team_id
 WHERE COALESCE(tgt.total_goals_count, 0) > 0
-ORDER BY "Total" DESC;
+ORDER BY "Total" DESC NULLS LAST;
 
 CREATE OR REPLACE VIEW epl.v_tm_goalproportion AS
 
@@ -612,7 +612,7 @@ FROM PlayerStatsAggregated psa
 JOIN TeamTotalGoals ttg ON psa.team_id = ttg.team_id
 JOIN epl.players p ON psa.player_id = p.player_id  -- Предполагаем таблицу Players с player_name
 JOIN epl.teams t ON psa.team_id = t.team_id
-ORDER BY Percent DESC, psa.player_goals DESC;
+ORDER BY Percent DESC NULLS LAST, psa.player_goals DESC NULLS LAST;
 
 CREATE OR REPLACE VIEW epl.v_tm_poinafterfallingbehind AS
 
@@ -680,7 +680,7 @@ SELECT
     SUM(match_points) AS Points
 FROM FinalStats
 GROUP BY team_id, team_name
-ORDER BY Points DESC, Wins DESC;
+ORDER BY Points DESC NULLS LAST, Wins DESC NULLS LAST;
 
 CREATE OR REPLACE VIEW epl.v_tm_poinaftertakinklead AS
 
@@ -748,12 +748,12 @@ SELECT
     SUM(match_points) AS Points
 FROM FinalStats
 GROUP BY team_id, team_name
-ORDER BY Points DESC, Wins DESC;
+ORDER BY Points DESC NULLS LAST, Wins DESC NULLS LAST;
 
 CREATE OR REPLACE VIEW epl.v_tm_scorerduos AS
 
 SELECT
- ROW_NUMBER () OVER (ORDER BY COUNT(*) DESC) as N,
+ ROW_NUMBER () OVER (ORDER BY COUNT(*) DESC NULLS LAST) as N,
  team_name Club,
     p.player_name AS Scorer,
     p2.player_name AS Provider,
@@ -765,7 +765,7 @@ JOIN epl.teams t ON t.team_id = a.team_id
 JOIN epl.matches m ON m.match_id = a.match_id
 WHERE a.assist_by IS NOT NULL and season = (SELECT max(season) FROM epl.matches)
 GROUP BY p.player_name, p2.player_name, a.team_id, t.team_name
-ORDER BY Goals DESC;
+ORDER BY Goals DESC NULLS LAST;
 
 CREATE OR REPLACE VIEW epl.v_tm_series AS
 
@@ -781,7 +781,7 @@ WITH TeamMatchResults AS (
         CASE WHEN ms1.goals <= ms2.goals THEN 1 ELSE 0 END AS is_winless,
         CASE WHEN ms1.goals < ms2.goals THEN 1 ELSE 0 END AS is_loss,
         CASE WHEN ms2.goals = 0 THEN 1 ELSE 0 END AS is_clean_sheet,
-        ROW_NUMBER() OVER (PARTITION BY ms1.team_id ORDER BY m.match_date DESC, m.match_id DESC) as rn
+        ROW_NUMBER() OVER (PARTITION BY ms1.team_id ORDER BY m.match_date DESC NULLS LAST, m.match_id DESC NULLS LAST) as rn
     FROM epl.matchstats ms1
     JOIN epl.matchstats ms2 ON ms1.match_id = ms2.match_id AND ms1.team_id <> ms2.team_id
     JOIN epl.matches m ON ms1.match_id = m.match_id
@@ -811,7 +811,7 @@ SELECT
     COALESCE(first_non_loss - 1, total_matches) as Losses,
     COALESCE(first_conceded - 1, total_matches) as Shutouts
 FROM SeriesBreakers
-ORDER BY Wins DESC, Undefeated DESC;
+ORDER BY Wins DESC NULLS LAST, Undefeated DESC NULLS LAST;
 
 CREATE OR REPLACE VIEW epl.v_tm_specialtalent AS
 
@@ -864,7 +864,7 @@ SELECT
 FROM TeamSeasonAggregated ts
 JOIN epl.teams t ON ts.team_id = t.team_id
 JOIN epl.coaches c ON ts.coach_id = c.coach_id
-ORDER BY G DESC, ts.S;
+ORDER BY G DESC NULLS LAST, ts.S;
 
 CREATE OR REPLACE VIEW epl.v_tm_supersubs AS
 
@@ -881,7 +881,7 @@ JOIN epl.teams on Teams.team_id = PlayerStats.team_id
 JOIN epl.matches on Matches.match_id = PlayerStats.match_id
 WHERE position_on_field = 'Sub' AND season = (SELECT max(season) FROM epl.matches)
 GROUP BY 1, 2
-ORDER BY 5 DESC, 6 DESC, 3;
+ORDER BY 5 DESC NULLS LAST, 6 DESC NULLS LAST, 3;
 
 CREATE OR REPLACE VIEW epl.v_tm_tablewithforeignergoals AS
 
@@ -963,11 +963,11 @@ LEFT JOIN HeadToHeadNationalGoals h2h ON ts.team_id = h2h.team_id -- Измен�
 -- Поэтому WHERE ts.goals_for IS NOT NULL AND ts.goals_against IS NOT NULL можно удалить, или оставить, это не повлияет.
 WHERE ts.goals_for IS NOT NULL AND ts.goals_against IS NOT NULL 
 ORDER BY
-  ts.points DESC,
-  COALESCE(h2h.h2h_national_goals, 0) DESC,  -- Изменено на h2h_national_goals
-  ts.wins DESC,
-  (ts.goals_for - ts.goals_against) DESC,
-  ts.goals_for DESC;
+  ts.points DESC NULLS LAST,
+  COALESCE(h2h.h2h_national_goals, 0) DESC NULLS LAST,  -- Изменено на h2h_national_goals
+  ts.wins DESC NULLS LAST,
+  (ts.goals_for - ts.goals_against) DESC NULLS LAST,
+  ts.goals_for DESC NULLS LAST;
 
 CREATE OR REPLACE VIEW epl.v_tm_tablewithnationalgoals AS
 
@@ -1049,11 +1049,11 @@ LEFT JOIN HeadToHeadNationalGoals h2h ON ts.team_id = h2h.team_id -- Измен�
 -- Поэтому WHERE ts.goals_for IS NOT NULL AND ts.goals_against IS NOT NULL можно удалить, или оставить, это не повлияет.
 WHERE ts.goals_for IS NOT NULL AND ts.goals_against IS NOT NULL
 ORDER BY
-  ts.points DESC,
-  COALESCE(h2h.h2h_national_goals, 0) DESC,  -- Изменено на h2h_national_goals
-  ts.wins DESC,
-  (ts.goals_for - ts.goals_against) DESC,
-  ts.goals_for DESC;
+  ts.points DESC NULLS LAST,
+  COALESCE(h2h.h2h_national_goals, 0) DESC NULLS LAST,  -- Изменено на h2h_national_goals
+  ts.wins DESC NULLS LAST,
+  (ts.goals_for - ts.goals_against) DESC NULLS LAST,
+  ts.goals_for DESC NULLS LAST;
 
 CREATE OR REPLACE VIEW epl.v_tm_toptrios AS
 
@@ -1080,7 +1080,7 @@ RankedPlayers AS (
         pgbt.player_id,
         pgbt.player_name,
         pgbt.total_goals_for_team,
-        ROW_NUMBER() OVER (PARTITION BY pgbt.team_id ORDER BY pgbt.total_goals_for_team DESC) AS rn
+        ROW_NUMBER() OVER (PARTITION BY pgbt.team_id ORDER BY pgbt.total_goals_for_team DESC NULLS LAST) AS rn
     FROM PlayerGoalsByTeam pgbt
 ),
 TopTwoScorers AS (
@@ -1101,7 +1101,7 @@ SELECT
 FROM TopTwoScorers tts
 JOIN epl.teams t ON tts.team_id = t.team_id
 GROUP BY t.team_name -- Группируем по команде, чтобы собрать двух игроков в одну строку
-ORDER BY "Trio goals" DESC;
+ORDER BY "Trio goals" DESC NULLS LAST;
 
 CREATE OR REPLACE VIEW epl.v_tm_winninggoals AS
 
@@ -1169,7 +1169,7 @@ JOIN epl.teams t ON ptg.team_id = t.team_id
 LEFT JOIN WinningGoalsMarked wgm ON ptg.player_id = wgm.player_id AND ptg.team_id = wgm.team_id
 GROUP BY p.player_id, p.player_name, t.team_id, t.team_name, ptg.total_goals_sum
 HAVING SUM(wgm.is_winning_goal) > 0
-ORDER BY 4 DESC, 3 DESC;
+ORDER BY 4 DESC NULLS LAST, 3 DESC NULLS LAST;
 
 CREATE OR REPLACE VIEW epl.v_table AS
 
@@ -1230,7 +1230,7 @@ OrderedMatches AS (
   JOIN epl.teams t 
     ON ms1.team_id = t.team_id
   WHERE m.season = (SELECT s FROM Ss)
-  ORDER BY m.match_date ASC, m.match_time ASC, m.match_round ASC, m.match_id ASC
+  ORDER BY m.match_date ASC NULLS FIRST, m.match_time ASC NULLS FIRST, m.match_round ASC NULLS FIRST, m.match_id ASC NULLS FIRST
 ),
 TeamForm AS (
   SELECT 
@@ -1253,11 +1253,11 @@ FROM TeamStats ts
 LEFT JOIN HeadToHeadGoals h2h ON ts.team_id = h2h.team_id
 LEFT JOIN TeamForm tf ON ts.team_name = tf.team_name
 ORDER BY
-  ts.points DESC,
-  COALESCE(h2h.h2h_goals, 0) DESC,
-  ts.wins DESC,
-  (ts.goals_for - ts.goals_against) DESC,
-  ts.goals_for DESC;
+  ts.points DESC NULLS LAST,
+  COALESCE(h2h.h2h_goals, 0) DESC NULLS LAST,
+  ts.wins DESC NULLS LAST,
+  (ts.goals_for - ts.goals_against) DESC NULLS LAST,
+  ts.goals_for DESC NULLS LAST;
 
 
 
@@ -1279,4 +1279,4 @@ SELECT player_name,COUNT(*) matches_played,SUM(goals_conceded) goals_conceded,
  SUM(CASE WHEN goals_conceded=0 THEN 1 ELSE 0 END) clean_sheets,
  ROUND((100.0*SUM(CASE WHEN goals_conceded=0 THEN 1 ELSE 0 END)/NULLIF(COUNT(*),0))::numeric, 2) clean_sheet_percentage,
  ROUND((AVG(rating))::numeric, 2) rating
-FROM MatchOutcomes GROUP BY player_id,player_name ORDER BY clean_sheets DESC;
+FROM MatchOutcomes GROUP BY player_id,player_name ORDER BY clean_sheets DESC NULLS LAST;
