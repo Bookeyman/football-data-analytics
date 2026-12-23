@@ -463,7 +463,7 @@ COUNT(*) FILTER (WHERE yellow_card)
 FROM rpl.playerstats NATURAL JOIN rpl.teams NATURAL JOIN rpl.matches
 WHERE season = (SELECT max(season) FROM rpl.matches)
 GROUP BY 1
-ORDER BY 5;
+ORDER BY 5 ASC NULLS FIRST;
 
 CREATE OR REPLACE VIEW rpl.v_tm_goaldistributionpositions AS
 
@@ -864,7 +864,7 @@ SELECT
 FROM TeamSeasonAggregated ts
 JOIN rpl.teams t ON ts.team_id = t.team_id
 JOIN rpl.coaches c ON ts.coach_id = c.coach_id
-ORDER BY G DESC NULLS LAST, ts.S;
+ORDER BY G DESC NULLS LAST, ts.S ASC NULLS FIRST;
 
 CREATE OR REPLACE VIEW rpl.v_tm_supersubs AS
 
