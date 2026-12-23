@@ -5,7 +5,7 @@
 
 CREATE OR REPLACE VIEW rpl.v_avg AS
 WITH Seas AS(
-SELECT max(season) s FROM rpl.matches),
+SELECT max(season) s FROM Matches),
  EligiblePlayers AS (
     -- ЭТАП 1: Находим игроков с >500 минутами и СЧИТАЕМ ПРАВИЛЬНЫЙ средний рейтинг
     -- Группируем по игроку, чтобы получить данные за все его матчи
@@ -13,7 +13,7 @@ SELECT max(season) s FROM rpl.matches),
         ps.player_id,
         p.player_name, 
   		p.player_dob,
-        count(*) AS rpl.matches,
+        count(*) AS matches,
         SUM(ps.minutes_played) AS minutes,
         AVG(ps.rating) AS final_avg_rating, -- Средний рейтинг за ВСЕ матчи игрока
   		SUM(ps.goals) AS goals,
@@ -66,11 +66,11 @@ SELECT
       AND ps_inner.games_on_position > (SELECT max(match_round)/7 FROM rpl.playerstats NATURAL join rpl.matches where season =(SELECT s FROM Seas))
     ORDER BY ps_inner.games_on_position DESC
 )) AS popular_positions,
-    rpl.matches,
+    matches,
     minutes,
     goals,
     assists,
-    goals+assists 'g+a',
+    goals + assists AS "g+a",
     ROUND((ep.final_avg_rating)::numeric, 2) AS avg_rating, -- Берем рейтинг из ЭТАПА 1
     ROUND((shots)::numeric, 1) || case when (RANK() over(order by shots desc) * 100.0 / cnt) < 5 then '(S)'
 					 when (RANK() over(order by shots desc) * 100.0 / cnt) between 5 and 10 then '(A)'
@@ -175,7 +175,7 @@ WITH
 TeamStats AS (
   SELECT
     t.team_id,
-    COUNT(*) AS rpl.matches,
+    COUNT(*) AS matches,
     SUM(CASE WHEN ms1.goals > ms2.goals THEN 1 ELSE 0 END) AS wins,
     SUM(CASE WHEN ms1.goals = ms2.goals THEN 1 ELSE 0 END) AS draws,
     SUM(CASE WHEN ms1.goals < ms2.goals THEN 1 ELSE 0 END) AS losses,
@@ -189,8 +189,8 @@ TeamStats AS (
       END
     ) AS points
   FROM rpl.teams AS t
-  JOIN "rpl.matchstats" AS ms1 ON t.team_id = ms1.team_id
-  JOIN "rpl.matchstats" AS ms2 ON ms1.match_id = ms2.match_id AND ms1.team_id <> ms2.team_id
+  JOIN rpl.matchstats AS ms1 ON t.team_id = ms1.team_id
+  JOIN rpl.matchstats AS ms2 ON ms1.match_id = ms2.match_id AND ms1.team_id <> ms2.team_id
   JOIN rpl.matches AS m ON ms1.match_id = m.match_id
   GROUP BY t.team_id
 ),
@@ -224,7 +224,7 @@ CoachSeasonStats AS (
         aa.coach_id,
         aa.coach_name,
 		ms1.team_id,
-        COUNT(DISTINCT aa.match_id) AS rpl.matches,
+        COUNT(DISTINCT aa.match_id) AS matches,
         SUM(CASE WHEN ms1.goals > ms2.goals THEN 1 ELSE 0 END) AS wins,
         SUM(CASE WHEN ms1.goals = ms2.goals THEN 1 ELSE 0 END) AS draws,
         SUM(CASE WHEN ms1.goals < ms2.goals THEN 1 ELSE 0 END) AS losses,
@@ -238,8 +238,8 @@ CoachSeasonStats AS (
             END
         ) AS points
     FROM ActiveAssignments aa
-    JOIN "rpl.matchstats" ms1 ON aa.match_id = ms1.match_id AND aa.team_id = ms1.team_id
-    JOIN "rpl.matchstats" ms2 ON ms1.match_id = ms2.match_id AND ms1.team_id <> ms2.team_id
+    JOIN rpl.matchstats ms1 ON aa.match_id = ms1.match_id AND aa.team_id = ms1.team_id
+    JOIN rpl.matchstats ms2 ON ms1.match_id = ms2.match_id AND ms1.team_id <> ms2.team_id
     WHERE aa.is_active_during_match = 1
     GROUP BY aa.coach_id, aa.coach_name, ms1.team_id
 )
@@ -281,7 +281,7 @@ order by p1.fee_in desc;
 
 CREATE OR REPLACE VIEW rpl.v_goalstats AS
 WITH Seas AS(
-SELECT max(season)  s FROM rpl.matches),
+SELECT max(season)  s FROM Matches),
 goals_cte AS (
     SELECT 
         player_id,
@@ -429,7 +429,7 @@ LEFT JOIN (
         pt.contract_end DESC
 ) AS last_team ON p.player_id = last_team.player_id
 WHERE 
-    m.season = (SELECT max(season) FROM rpl.matches)
+    m.season = (SELECT max(season) FROM Matches)
 GROUP BY p.player_name, p.player_position, COALESCE(current_team.team_name, last_team.team_name)
 HAVING SUM(ps.minutes_played) > 500
 ORDER BY 
@@ -440,10 +440,10 @@ CREATE OR REPLACE VIEW rpl.v_tm_countries AS
 SELECT 
 player_national Country, 
 count(DISTINCT player_id) Player, 
-count(*) rpl.matches, 
+count(*) MAtches, 
 sum(goals) Goals
 from rpl.playerstats NATURAL JOIN rpl.players NATURAL JOIN rpl.matches
-where season = (SELECT max(season) FROM rpl.matches)
+where season = (SELECT max(season) FROM Matches)
 GROUP BY player_national
 ORDER BY 4 DESC;
 
@@ -456,7 +456,7 @@ SUM(second_yellow_card) AS "2YC",
 SUM(red_card) RC,
 SUM(yellow_card) + SUM (second_yellow_card) * 3 + SUM(red_card) * 5 Points
 FROM rpl.playerstats NATURAL JOIN rpl.teams NATURAL JOIN rpl.matches
-WHERE season = (SELECT max(season) FROM rpl.matches)
+WHERE season = (SELECT max(season) FROM Matches)
 GROUP BY 1
 ORDER BY 5;
 
@@ -484,17 +484,17 @@ TeamPlayerGoalsInSeason AS (
             END) AS total_goals_forwards
     FROM rpl.playerstats ps
     JOIN rpl.matches m ON ps.match_id = m.match_id
-    WHERE season = (SELECT max(season) FROM rpl.matches)
+    WHERE season = (SELECT max(season) FROM Matches)
     GROUP BY ps.team_id
 ),
 TeamOverallGoalsInSeason AS (
-    -- Шаг 2: Агрегируем общие голы каждой команды за сезон 2026 из rpl.matchstats
+    -- Шаг 2: Агрегируем общие голы каждой команды за сезон 2026 из MatchStats
     SELECT
         ms.team_id,
         SUM(ms.goals) AS total_overall_goals
     FROM rpl.matchstats ms
     JOIN rpl.matches m ON ms.match_id = m.match_id
-    WHERE season = (SELECT max(season) FROM rpl.matches)
+    WHERE season = (SELECT max(season) FROM Matches)
     GROUP BY ms.team_id
 )
 -- Шаг 3: Объединяем результаты и выводим
@@ -548,7 +548,7 @@ TeamGoalsByType AS (
     FROM rpl.playeractions pa
     JOIN rpl.matches m ON pa.match_id = m.match_id  
     WHERE pa.action_type = 'Goal' -- Считаем только строки, где action_type = 'Goal'
-	and season = (SELECT max(season) FROM rpl.matches)
+	and season = (SELECT max(season) FROM Matches)
     GROUP BY pa.team_id
 )
 -- Шаг 2: Объединяем результаты с названиями команд
@@ -579,7 +579,7 @@ TeamTotalGoals AS (
         SUM(ms.goals) AS total_team_goals
     FROM rpl.matchstats ms
     JOIN rpl.matches m ON ms.match_id = m.match_id
-    WHERE season = (SELECT max(season) FROM rpl.matches)
+    WHERE season = (SELECT max(season) FROM Matches)
     GROUP BY ms.team_id
 ),
 PlayerStatsAggregated AS (
@@ -590,7 +590,7 @@ PlayerStatsAggregated AS (
         SUM(ps.goals) AS player_goals
     FROM rpl.playerstats ps
     JOIN rpl.matches m ON ps.match_id = m.match_id
-    WHERE season = (SELECT max(season) FROM rpl.matches)
+    WHERE season = (SELECT max(season) FROM Matches)
     GROUP BY ps.player_id, ps.team_id
 )
 -- Шаг 3: Объединяем данные и рассчитываем процент
@@ -605,7 +605,7 @@ SELECT
     END AS Percent
 FROM PlayerStatsAggregated psa
 JOIN TeamTotalGoals ttg ON psa.team_id = ttg.team_id
-JOIN rpl.players p ON psa.player_id = p.player_id  -- Предполагаем таблицу rpl.players с player_name
+JOIN rpl.players p ON psa.player_id = p.player_id  -- Предполагаем таблицу Players с player_name
 JOIN rpl.teams t ON psa.team_id = t.team_id
 ORDER BY Percent DESC, psa.player_goals DESC;
 
@@ -624,7 +624,7 @@ WITH GoalEvents AS (
 	JOIN rpl.matches m on m.match_id = pa.match_id
     JOIN rpl.matchstats ms1 ON pa.match_id = ms1.match_id
     JOIN rpl.matchstats ms2 ON pa.match_id = ms2.match_id AND ms1.team_id < ms2.team_id
-    WHERE pa.action_type = 'Goal' and m.season = (SELECT max(season) FROM rpl.matches)
+    WHERE pa.action_type = 'Goal' and m.season = (SELECT max(season) FROM Matches)
 ),
 ScoreFlow AS (
     -- 2. Считаем текущий счет после каждого гола (running total)
@@ -648,7 +648,7 @@ TeamsThatTrailed AS (
     )
 ),
 FinalStats AS (
-    -- 4. Сопоставляем с финальными результатами из rpl.matchstats
+    -- 4. Сопоставляем с финальными результатами из MatchStats
     SELECT 
         tt.team_id,
         t.team_name,
@@ -692,7 +692,7 @@ WITH GoalEvents AS (
 	JOIN rpl.matches m on pa.match_id = m.match_id
     JOIN rpl.matchstats ms1 ON pa.match_id = ms1.match_id
     JOIN rpl.matchstats ms2 ON pa.match_id = ms2.match_id AND ms1.team_id < ms2.team_id
-    WHERE pa.action_type = 'Goal' and m.season = (SELECT max(season) FROM rpl.matches)
+    WHERE pa.action_type = 'Goal' and m.season = (SELECT max(season) FROM Matches)
 ),
 ScoreFlow AS (
     -- 2. Считаем счет матча после каждого забитого гола
@@ -716,7 +716,7 @@ TeamsThatLed AS (
     )
 ),
 FinalStats AS (
-    -- 4. Сопоставляем эти матчи с финальными результатами из rpl.matchstats
+    -- 4. Сопоставляем эти матчи с финальными результатами из MatchStats
     SELECT 
         tl.team_id,
         t.team_name,
@@ -758,7 +758,7 @@ JOIN rpl.players p ON a.player_id = p.player_id
 LEFT JOIN rpl.players p2 ON a.assist_by = p2.player_id
 JOIN rpl.teams t ON t.team_id = a.team_id
 JOIN rpl.matches m ON m.match_id = a.match_id
-WHERE a.assist_by IS NOT NULL and season = (SELECT max(season) FROM rpl.matches)
+WHERE a.assist_by IS NOT NULL and season = (SELECT max(season) FROM Matches)
 GROUP BY p.player_name, p2.player_name, a.team_id, t.team_name
 ORDER BY Goals DESC;
 
@@ -781,7 +781,7 @@ WITH TeamMatchResults AS (
     JOIN rpl.matchstats ms2 ON ms1.match_id = ms2.match_id AND ms1.team_id <> ms2.team_id
     JOIN rpl.matches m ON ms1.match_id = m.match_id
     JOIN rpl.teams t ON ms1.team_id = t.team_id
-    WHERE m.season = (SELECT max(season) FROM rpl.matches)
+    WHERE m.season = (SELECT max(season) FROM Matches)
 ),
 SeriesBreakers AS (
     -- 2. Для каждого типа серии находим номер самого первого матча (с конца), который её ПРЕРВАЛ
@@ -831,7 +831,7 @@ TeamStatsPerMatch AS (
     JOIN rpl.coachteams ct ON ps.team_id = ct.team_id 
         AND m.match_date >= ct.contract_start 
         AND (m.match_date <= ct.contract_end OR ct.contract_end IS NULL)  -- Фильтр: матчи в периоде контракта, включая активные (NULL)
-	WHERE season = (SELECT max(season) FROM rpl.matches)
+	WHERE season = (SELECT max(season) FROM Matches)
     GROUP BY ps.team_id, ps.match_id, ct.coach_id
 ),
 TeamSeasonAggregated AS (
@@ -871,10 +871,10 @@ SUM(minutes_played) Mn,
 SUM(goals) G, 
 SUM(assists) A 
 FROM rpl.playerstats
-JOIN rpl.players on rpl.players.player_id = rpl.playerstats.player_id
-JOIN rpl.teams on rpl.teams.team_id = rpl.playerstats.team_id
-JOIN rpl.matches on rpl.matches.match_id = rpl.playerstats.match_id
-WHERE position_on_field = 'Sub' AND season = (SELECT max(season) FROM rpl.matches)
+JOIN rpl.players on Players.player_id = PlayerStats.player_id
+JOIN rpl.teams on Teams.team_id = PlayerStats.team_id
+JOIN rpl.matches on Matches.match_id = PlayerStats.match_id
+WHERE position_on_field = 'Sub' AND season = (SELECT max(season) FROM Matches)
 GROUP BY 1, 2
 ORDER BY 5 DESC, 6 DESC, 3;
 
@@ -885,7 +885,7 @@ WITH AllMatches AS (
   SELECT m.match_id, ms.team_id
   FROM rpl.matches m
   JOIN rpl.matchstats ms ON m.match_id = ms.match_id
-  WHERE m.season = (SELECT max(season) FROM rpl.matches)
+  WHERE m.season = (SELECT max(season) FROM Matches)
 ),
 NationalGoals AS (
   -- CTE для суммирования голов, забитых только национальными игроками, по каждому матчу и команде.
@@ -912,7 +912,7 @@ TeamStats AS (
   SELECT
     t.team_id,
     t.team_name,
-    COUNT(ng1.match_id) AS rpl.matches, -- Теперь ng1 будет содержать все матчи, поэтому подсчет будет верным
+    COUNT(ng1.match_id) AS matches, -- Теперь ng1 будет содержать все матчи, поэтому подсчет будет верным
     SUM(CASE WHEN ng1.english_goals > ng2.english_goals THEN 1 ELSE 0 END) AS wins,
     SUM(CASE WHEN ng1.english_goals = ng2.english_goals THEN 1 ELSE 0 END) AS draws,
     SUM(CASE WHEN ng1.english_goals < ng2.english_goals THEN 1 ELSE 0 END) AS losses,
@@ -955,8 +955,8 @@ SELECT
 FROM TeamStats ts
 LEFT JOIN HeadToHeadNationalGoals h2h ON ts.team_id = h2h.team_id -- Изменено на HeadToHeadNationalGoals
 -- 'goals' (goals_for || ':' || goals_against) никогда не будет NULL, т.к. goals_for и goals_against всегда числовые.
--- Поэтому WHERE goals is NOT NULL можно удалить, или оставить, это не повлияет.
-WHERE goals is NOT NULL 
+-- Поэтому WHERE ts.goals_for IS NOT NULL AND ts.goals_against IS NOT NULL можно удалить, или оставить, это не повлияет.
+WHERE ts.goals_for IS NOT NULL AND ts.goals_against IS NOT NULL 
 ORDER BY
   ts.points DESC,
   COALESCE(h2h.h2h_national_goals, 0) DESC,  -- Изменено на h2h_national_goals
@@ -971,7 +971,7 @@ WITH AllMatches AS (
   SELECT m.match_id, ms.team_id
   FROM rpl.matches m
   JOIN rpl.matchstats ms ON m.match_id = ms.match_id
-  WHERE m.season = (SELECT max(season) FROM rpl.matches)
+  WHERE m.season = (SELECT max(season) FROM Matches)
 ),
 NationalGoals AS (
   -- CTE для суммирования голов, забитых только национальными игроками, по каждому матчу и команде.
@@ -998,7 +998,7 @@ TeamStats AS (
   SELECT
     t.team_id,
     t.team_name,
-    COUNT(ng1.match_id) AS rpl.matches, -- Теперь ng1 будет содержать все матчи, поэтому подсчет будет верным
+    COUNT(ng1.match_id) AS matches, -- Теперь ng1 будет содержать все матчи, поэтому подсчет будет верным
     SUM(CASE WHEN ng1.english_goals > ng2.english_goals THEN 1 ELSE 0 END) AS wins,
     SUM(CASE WHEN ng1.english_goals = ng2.english_goals THEN 1 ELSE 0 END) AS draws,
     SUM(CASE WHEN ng1.english_goals < ng2.english_goals THEN 1 ELSE 0 END) AS losses,
@@ -1041,8 +1041,8 @@ SELECT
 FROM TeamStats ts
 LEFT JOIN HeadToHeadNationalGoals h2h ON ts.team_id = h2h.team_id -- Изменено на HeadToHeadNationalGoals
 -- 'goals' (goals_for || ':' || goals_against) никогда не будет NULL, т.к. goals_for и goals_against всегда числовые.
--- Поэтому WHERE goals is NOT NULL можно удалить, или оставить, это не повлияет.
-WHERE goals is NOT NULL
+-- Поэтому WHERE ts.goals_for IS NOT NULL AND ts.goals_against IS NOT NULL можно удалить, или оставить, это не повлияет.
+WHERE ts.goals_for IS NOT NULL AND ts.goals_against IS NOT NULL
 ORDER BY
   ts.points DESC,
   COALESCE(h2h.h2h_national_goals, 0) DESC,  -- Изменено на h2h_national_goals
@@ -1065,7 +1065,7 @@ WITH PlayerGoalsByTeam AS (
 	NATURAL JOIN rpl.matches
     JOIN rpl.players p ON ps.player_id = p.player_id
     WHERE ps.goals > 0 -- Исключаем игроков без голов для производительности, если их много
-	AND season = (SELECT max(season) FROM rpl.matches)
+	AND season = (SELECT max(season) FROM Matches)
     GROUP BY ps.team_id, ps.player_id, p.player_name
 ),
 RankedPlayers AS (
@@ -1122,7 +1122,7 @@ GoalsWithSequence AS (
         ROW_NUMBER() OVER (PARTITION BY pa.match_id, pa.team_id ORDER BY pa.action_minute, pa.action_id) AS goal_sequence_in_match
     FROM rpl.playeractions pa
     JOIN rpl.matches m ON pa.match_id = m.match_id
-    WHERE pa.action_type = 'Goal' AND m.season = (SELECT max(season) FROM rpl.matches)
+    WHERE pa.action_type = 'Goal' AND m.season = (SELECT max(season) FROM Matches)
 ),
 WinningGoalsMarked AS (
     -- Помечаем гол как победный, если его порядковый номер равен (счет_соперника + 1)
@@ -1148,7 +1148,7 @@ PlayerTotalGoals AS (
         SUM(ps.goals) AS total_goals_sum
     FROM rpl.playerstats ps
     JOIN rpl.matches m ON ps.match_id = m.match_id
-    WHERE m.season = (SELECT max(season) FROM rpl.matches)
+    WHERE m.season = (SELECT max(season) FROM Matches)
     GROUP BY ps.player_id, ps.team_id
 )
 -- Итоговый вывод
@@ -1175,7 +1175,7 @@ TeamStats AS (
   SELECT
     t.team_id,
     t.team_name,
-    COUNT(*) AS rpl.matches,
+    COUNT(*) AS matches,
     SUM(CASE WHEN ms1.goals > ms2.goals THEN 1 ELSE 0 END) AS wins,
     SUM(CASE WHEN ms1.goals = ms2.goals THEN 1 ELSE 0 END) AS draws,
     SUM(CASE WHEN ms1.goals < ms2.goals THEN 1 ELSE 0 END) AS losses,
@@ -1189,8 +1189,8 @@ TeamStats AS (
       END
     ) AS points
   FROM rpl.teams AS t
-  JOIN "rpl.matchstats" AS ms1 ON t.team_id = ms1.team_id
-  JOIN "rpl.matchstats" AS ms2 ON ms1.match_id = ms2.match_id AND ms1.team_id <> ms2.team_id
+  JOIN rpl.matchstats AS ms1 ON t.team_id = ms1.team_id
+  JOIN rpl.matchstats AS ms2 ON ms1.match_id = ms2.match_id AND ms1.team_id <> ms2.team_id
   JOIN rpl.matches AS m ON ms1.match_id = m.match_id
   WHERE m.season = (SELECT s FROM Ss)
   GROUP BY t.team_id, t.team_name
@@ -1199,8 +1199,8 @@ HeadToHeadGoals AS (
   SELECT
     ms1.team_id AS team_id,
     SUM(ms1.goals) AS h2h_goals
-  FROM "rpl.matchstats" ms1
-  JOIN "rpl.matchstats" ms2 ON ms1.match_id = ms2.match_id AND ms1.team_id <> ms2.team_id
+  FROM rpl.matchstats ms1
+  JOIN rpl.matchstats ms2 ON ms1.match_id = ms2.match_id AND ms1.team_id <> ms2.team_id
   JOIN rpl.matches m ON ms1.match_id = m.match_id
   JOIN TeamStats ts1 ON ms1.team_id = ts1.team_id
   JOIN TeamStats ts2 ON ms2.team_id = ts2.team_id
@@ -1229,7 +1229,7 @@ OrderedMatches AS (
 TeamForm AS (
   SELECT 
     team_name,
-    STRING_AGG((result_icon)::text, '') AS form
+    STRING_AGG(result_icon, '' ORDER BY match_date, match_time, match_round, match_id) AS form
   FROM OrderedMatches
   GROUP BY team_name
 )
@@ -1261,7 +1261,7 @@ WITH PlayerMatches AS (
  SELECT ps.player_id,p.player_name,ps.match_id,ps.team_id
  FROM rpl.playerstats ps JOIN rpl.players p ON ps.player_id=p.player_id
  JOIN rpl.matches m ON ps.match_id=m.match_id
- WHERE ps.position_on_field='GK' AND m.season=(SELECT MAX(season) FROM rpl.matches)
+ WHERE ps.position_on_field='GK' AND m.season=(SELECT MAX(season) FROM Matches)
 ), MatchOutcomes AS (
  SELECT pm.player_id,pm.player_name,pm.match_id,ms2.goals goals_conceded,ps.rating
  FROM PlayerMatches pm
