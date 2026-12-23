@@ -70,97 +70,97 @@ SELECT
     minutes,
     goals,
     assists,
-    goals+assists AS "g+a",
+    goals+assists 'g+a',
     ROUND((ep.final_avg_rating)::numeric, 2) AS avg_rating, -- Берем рейтинг из ЭТАПА 1
-    ROUND((shots)::numeric, 1) || case when (RANK() over(order by shots desc) * 100.0 / cnt) < 5 then AS "(S)"
-					 when (RANK() over(order by shots desc) * 100.0 / cnt) between 5 and 10 then AS "(A)"
-					 when (RANK() over(order by shots desc) * 100.0 / cnt) between 10 and 35 then AS "(B)"
-					 when (RANK() over(order by shots desc) * 100.0 / cnt) between 35 and 66 then AS "(C)"
-					 else AS "(D)"
+    ROUND((shots)::numeric, 1) || case when (RANK() over(order by shots desc) * 100.0 / cnt) < 5 then '(S)'
+					 when (RANK() over(order by shots desc) * 100.0 / cnt) between 5 and 10 then '(A)'
+					 when (RANK() over(order by shots desc) * 100.0 / cnt) between 10 and 35 then '(B)'
+					 when (RANK() over(order by shots desc) * 100.0 / cnt) between 35 and 66 then '(C)'
+					 else '(D)'
 					 end AS shots,
-    ROUND((on_target)::numeric, 1) || case when (RANK() over(order by on_target desc) * 100.0 / cnt) < 5 then AS "(S)"
-					 when (RANK() over(order by on_target desc) * 100.0 / cnt) between 5 and 10 then AS "(A)"
-					 when (RANK() over(order by on_target desc) * 100.0 / cnt) between 10 and 35 then AS "(B)"
-					 when (RANK() over(order by on_target desc) * 100.0 / cnt) between 35 and 66 then AS "(C)"
-					 else AS "(D)"
+    ROUND((on_target)::numeric, 1) || case when (RANK() over(order by on_target desc) * 100.0 / cnt) < 5 then '(S)'
+					 when (RANK() over(order by on_target desc) * 100.0 / cnt) between 5 and 10 then '(A)'
+					 when (RANK() over(order by on_target desc) * 100.0 / cnt) between 10 and 35 then '(B)'
+					 when (RANK() over(order by on_target desc) * 100.0 / cnt) between 35 and 66 then '(C)'
+					 else '(D)'
 					 end AS on_target,
-    ROUND((key_passes)::numeric, 1) || case when (RANK() over(order by key_passes desc) * 100.0 / cnt) < 5 then AS "(S)"
-					 when (RANK() over(order by key_passes desc) * 100.0 / cnt) between 5 and 10 then AS "(A)"
-					 when (RANK() over(order by key_passes desc) * 100.0 / cnt) between 10 and 35 then AS "(B)"
-					 when (RANK() over(order by key_passes desc) * 100.0 / cnt) between 35 and 66 then AS "(C)"
-					 else AS "(D)"
+    ROUND((key_passes)::numeric, 1) || case when (RANK() over(order by key_passes desc) * 100.0 / cnt) < 5 then '(S)'
+					 when (RANK() over(order by key_passes desc) * 100.0 / cnt) between 5 and 10 then '(A)'
+					 when (RANK() over(order by key_passes desc) * 100.0 / cnt) between 10 and 35 then '(B)'
+					 when (RANK() over(order by key_passes desc) * 100.0 / cnt) between 35 and 66 then '(C)'
+					 else '(D)'
 					 end AS key_passes,
-     ROUND((passes_acc)::numeric, 1) || case when (RANK() over(order by passes_acc desc) * 100.0 / cnt) < 5 then AS "(S)"
-					 when (RANK() over(order by passes_acc desc) * 100.0 / cnt) between 5 and 10 then AS "(A)"
-					 when (RANK() over(order by passes_acc desc) * 100.0 / cnt) between 10 and 35 then AS "(B)"
-					 when (RANK() over(order by passes_acc desc) * 100.0 / cnt) between 35 and 66 then AS "(C)"
-					 else AS "(D)"
+     ROUND((passes_acc)::numeric, 1) || case when (RANK() over(order by passes_acc desc) * 100.0 / cnt) < 5 then '(S)'
+					 when (RANK() over(order by passes_acc desc) * 100.0 / cnt) between 5 and 10 then '(A)'
+					 when (RANK() over(order by passes_acc desc) * 100.0 / cnt) between 10 and 35 then '(B)'
+					 when (RANK() over(order by passes_acc desc) * 100.0 / cnt) between 35 and 66 then '(C)'
+					 else '(D)'
 					 end AS passes_acc,  
-     ROUND((pr_passes)::numeric, 1) || case when (RANK() over(order by pr_passes desc) * 100.0 / cnt) < 5 then AS "(S)"
-					 when (RANK() over(order by pr_passes desc) * 100.0 / cnt) between 5 and 10 then AS "(A)"
-					 when (RANK() over(order by pr_passes desc) * 100.0 / cnt) between 10 and 35 then AS "(B)"
-					 when (RANK() over(order by pr_passes desc) * 100.0 / cnt) between 35 and 66 then AS "(C)"
-					 else AS "(D)"
+     ROUND((pr_passes)::numeric, 1) || case when (RANK() over(order by pr_passes desc) * 100.0 / cnt) < 5 then '(S)'
+					 when (RANK() over(order by pr_passes desc) * 100.0 / cnt) between 5 and 10 then '(A)'
+					 when (RANK() over(order by pr_passes desc) * 100.0 / cnt) between 10 and 35 then '(B)'
+					 when (RANK() over(order by pr_passes desc) * 100.0 / cnt) between 35 and 66 then '(C)'
+					 else '(D)'
 					 end AS pr_passes,  
-    ROUND((crosses_acc)::numeric, 1) || case when (RANK() over(order by crosses_acc desc) * 100.0 / cnt) < 5 then AS "(S)"
-					 when (RANK() over(order by crosses_acc desc) * 100.0 / cnt) between 5 and 10 then AS "(A)"
-					 when (RANK() over(order by crosses_acc desc) * 100.0 / cnt) between 10 and 35 then AS "(B)"
-					 when (RANK() over(order by crosses_acc desc) * 100.0 / cnt) between 35 and 66 then AS "(C)"
-					 else AS "(D)"
+    ROUND((crosses_acc)::numeric, 1) || case when (RANK() over(order by crosses_acc desc) * 100.0 / cnt) < 5 then '(S)'
+					 when (RANK() over(order by crosses_acc desc) * 100.0 / cnt) between 5 and 10 then '(A)'
+					 when (RANK() over(order by crosses_acc desc) * 100.0 / cnt) between 10 and 35 then '(B)'
+					 when (RANK() over(order by crosses_acc desc) * 100.0 / cnt) between 35 and 66 then '(C)'
+					 else '(D)'
 					 end AS crosses_acc,
-    ROUND((dribbles)::numeric, 1) || case when (RANK() over(order by dribbles desc) * 100.0 / cnt) < 5 then AS "(S)"
-					 when (RANK() over(order by dribbles desc) * 100.0 / cnt) between 5 and 10 then AS "(A)"
-					 when (RANK() over(order by dribbles desc) * 100.0 / cnt) between 10 and 35 then AS "(B)"
-					 when (RANK() over(order by dribbles desc) * 100.0 / cnt) between 35 and 66 then AS "(C)"
-					 else AS "(D)"
+    ROUND((dribbles)::numeric, 1) || case when (RANK() over(order by dribbles desc) * 100.0 / cnt) < 5 then '(S)'
+					 when (RANK() over(order by dribbles desc) * 100.0 / cnt) between 5 and 10 then '(A)'
+					 when (RANK() over(order by dribbles desc) * 100.0 / cnt) between 10 and 35 then '(B)'
+					 when (RANK() over(order by dribbles desc) * 100.0 / cnt) between 35 and 66 then '(C)'
+					 else '(D)'
 					 end AS dribbles,
-    ROUND((pr_drib)::numeric, 1) || case when (RANK() over(order by pr_drib desc) * 100.0 / cnt) < 5 then AS "(S)"
-					 when (RANK() over(order by pr_drib desc) * 100.0 / cnt) between 5 and 10 then AS "(A)"
-					 when (RANK() over(order by pr_drib desc) * 100.0 / cnt) between 10 and 35 then AS "(B)"
-					 when (RANK() over(order by pr_drib desc) * 100.0 / cnt) between 35 and 66 then AS "(C)"
-					 else AS "(D)"
+    ROUND((pr_drib)::numeric, 1) || case when (RANK() over(order by pr_drib desc) * 100.0 / cnt) < 5 then '(S)'
+					 when (RANK() over(order by pr_drib desc) * 100.0 / cnt) between 5 and 10 then '(A)'
+					 when (RANK() over(order by pr_drib desc) * 100.0 / cnt) between 10 and 35 then '(B)'
+					 when (RANK() over(order by pr_drib desc) * 100.0 / cnt) between 35 and 66 then '(C)'
+					 else '(D)'
 					 end AS pr_drib,
-    ROUND((ground)::numeric, 1) || case when (RANK() over(order by ground desc) * 100.0 / cnt) < 5 then AS "(S)"
-					 when (RANK() over(order by ground desc) * 100.0 / cnt) between 5 and 10 then AS "(A)"
-					 when (RANK() over(order by ground desc) * 100.0 / cnt) between 10 and 35 then AS "(B)"
-					 when (RANK() over(order by ground desc) * 100.0 / cnt) between 35 and 66 then AS "(C)"
-					 else AS "(D)"
+    ROUND((ground)::numeric, 1) || case when (RANK() over(order by ground desc) * 100.0 / cnt) < 5 then '(S)'
+					 when (RANK() over(order by ground desc) * 100.0 / cnt) between 5 and 10 then '(A)'
+					 when (RANK() over(order by ground desc) * 100.0 / cnt) between 10 and 35 then '(B)'
+					 when (RANK() over(order by ground desc) * 100.0 / cnt) between 35 and 66 then '(C)'
+					 else '(D)'
 					 end AS ground,
-    ROUND((pr_ground)::numeric, 1) || case when (RANK() over(order by pr_ground desc) * 100.0 / cnt) < 5 then AS "(S)"
-					 when (RANK() over(order by pr_ground desc) * 100.0 / cnt) between 5 and 10 then AS "(A)"
-					 when (RANK() over(order by pr_ground desc) * 100.0 / cnt) between 10 and 35 then AS "(B)"
-					 when (RANK() over(order by pr_ground desc) * 100.0 / cnt) between 35 and 66 then AS "(C)"
-					 else AS "(D)"
+    ROUND((pr_ground)::numeric, 1) || case when (RANK() over(order by pr_ground desc) * 100.0 / cnt) < 5 then '(S)'
+					 when (RANK() over(order by pr_ground desc) * 100.0 / cnt) between 5 and 10 then '(A)'
+					 when (RANK() over(order by pr_ground desc) * 100.0 / cnt) between 10 and 35 then '(B)'
+					 when (RANK() over(order by pr_ground desc) * 100.0 / cnt) between 35 and 66 then '(C)'
+					 else '(D)'
 					 end AS pr_ground,
-    ROUND((aerial)::numeric, 1) || case when (RANK() over(order by aerial desc) * 100.0 / cnt) < 5 then AS "(S)"
-					 when (RANK() over(order by aerial desc) * 100.0 / cnt) between 5 and 10 then AS "(A)"
-					 when (RANK() over(order by aerial desc) * 100.0 / cnt) between 10 and 35 then AS "(B)"
-					 when (RANK() over(order by aerial desc) * 100.0 / cnt) between 35 and 66 then AS "(C)"
-					 else AS "(D)"
+    ROUND((aerial)::numeric, 1) || case when (RANK() over(order by aerial desc) * 100.0 / cnt) < 5 then '(S)'
+					 when (RANK() over(order by aerial desc) * 100.0 / cnt) between 5 and 10 then '(A)'
+					 when (RANK() over(order by aerial desc) * 100.0 / cnt) between 10 and 35 then '(B)'
+					 when (RANK() over(order by aerial desc) * 100.0 / cnt) between 35 and 66 then '(C)'
+					 else '(D)'
 					 end AS aerial,
-    ROUND((pr_aerial)::numeric, 1) || case when (RANK() over(order by pr_aerial desc) * 100.0 / cnt) < 5 then AS "(S)"
-					 when (RANK() over(order by pr_aerial desc) * 100.0 / cnt) between 5 and 10 then AS "(A)"
-					 when (RANK() over(order by pr_aerial desc) * 100.0 / cnt) between 10 and 35 then AS "(B)"
-					 when (RANK() over(order by pr_aerial desc) * 100.0 / cnt) between 35 and 66 then AS "(C)"
-					 else AS "(D)"
+    ROUND((pr_aerial)::numeric, 1) || case when (RANK() over(order by pr_aerial desc) * 100.0 / cnt) < 5 then '(S)'
+					 when (RANK() over(order by pr_aerial desc) * 100.0 / cnt) between 5 and 10 then '(A)'
+					 when (RANK() over(order by pr_aerial desc) * 100.0 / cnt) between 10 and 35 then '(B)'
+					 when (RANK() over(order by pr_aerial desc) * 100.0 / cnt) between 35 and 66 then '(C)'
+					 else '(D)'
 					 end AS pr_aerial,
-    ROUND((tackles)::numeric, 1) || case when (RANK() over(order by tackles desc) * 100.0 / cnt) < 5 then AS "(S)"
-					 when (RANK() over(order by tackles desc) * 100.0 / cnt) between 5 and 10 then AS "(A)"
-					 when (RANK() over(order by tackles desc) * 100.0 / cnt) between 10 and 35 then AS "(B)"
-					 when (RANK() over(order by tackles desc) * 100.0 / cnt) between 35 and 66 then AS "(C)"
-					 else AS "(D)"
+    ROUND((tackles)::numeric, 1) || case when (RANK() over(order by tackles desc) * 100.0 / cnt) < 5 then '(S)'
+					 when (RANK() over(order by tackles desc) * 100.0 / cnt) between 5 and 10 then '(A)'
+					 when (RANK() over(order by tackles desc) * 100.0 / cnt) between 10 and 35 then '(B)'
+					 when (RANK() over(order by tackles desc) * 100.0 / cnt) between 35 and 66 then '(C)'
+					 else '(D)'
 					 end AS tackles,
-    ROUND((interceptions)::numeric, 1) || case when (RANK() over(order by interceptions desc) * 100.0 / cnt) < 5 then AS "(S)"
-					 when (RANK() over(order by interceptions desc) * 100.0 / cnt) between 5 and 10 then AS "(A)"
-					 when (RANK() over(order by interceptions desc) * 100.0 / cnt) between 10 and 35 then AS "(B)"
-					 when (RANK() over(order by interceptions desc) * 100.0 / cnt) between 35 and 66 then AS "(C)"
-					 else AS "(D)"
+    ROUND((interceptions)::numeric, 1) || case when (RANK() over(order by interceptions desc) * 100.0 / cnt) < 5 then '(S)'
+					 when (RANK() over(order by interceptions desc) * 100.0 / cnt) between 5 and 10 then '(A)'
+					 when (RANK() over(order by interceptions desc) * 100.0 / cnt) between 10 and 35 then '(B)'
+					 when (RANK() over(order by interceptions desc) * 100.0 / cnt) between 35 and 66 then '(C)'
+					 else '(D)'
 					 end AS interceptions,
-    ROUND((clearances)::numeric, 1) || case when (RANK() over(order by clearances desc) * 100.0 / cnt) < 5 then AS "(S)"
-					 when (RANK() over(order by clearances desc) * 100.0 / cnt) between 5 and 10 then AS "(A)"
-					 when (RANK() over(order by clearances desc) * 100.0 / cnt) between 10 and 35 then AS "(B)"
-					 when (RANK() over(order by clearances desc) * 100.0 / cnt) between 35 and 66 then AS "(C)"
-					 else AS "(D)"
+    ROUND((clearances)::numeric, 1) || case when (RANK() over(order by clearances desc) * 100.0 / cnt) < 5 then '(S)'
+					 when (RANK() over(order by clearances desc) * 100.0 / cnt) between 5 and 10 then '(A)'
+					 when (RANK() over(order by clearances desc) * 100.0 / cnt) between 10 and 35 then '(B)'
+					 when (RANK() over(order by clearances desc) * 100.0 / cnt) between 35 and 66 then '(C)'
+					 else '(D)'
 					 end AS clearances
 FROM EligiblePlayers ep -- Работаем только с игроками из ЭТАПА 1
 -- Соединяем с данными о позициях из ЭТАПА 2
@@ -267,11 +267,11 @@ CREATE OR REPLACE VIEW epl.v_domestictransfers AS
 SELECT 
 row_number() over(order by p1.fee_in  desc) AS "№",
 player_name Игрок, t2.team_name Из, t1.team_name В, p1.fee_in ||' млн €' Цена, p1.contract_start Дата,
-CASE WHEN p1.contract_start between '2024-05-30' and '2024-09-30' then AS "Лето 2024"
-	 WHEN p1.contract_start between '2024-10-30' and '2025-02-28' then AS "Зима 2025"
-     WHEN p1.contract_start between '2025-05-30' and '2025-09-30' then AS "Лето 2025"
-  	 WHEN p1.contract_start between '2025-10-30' and '2026-02-28' then AS "Зима 2026"
-     WHEN p1.contract_start between '2026-05-30' and '2026-09-30' then AS "Лето 2026"
+CASE WHEN p1.contract_start between '2024-05-30' and '2024-09-30' then 'Лето 2024'
+	 WHEN p1.contract_start between '2024-10-30' and '2025-02-28' then 'Зима 2025'
+     WHEN p1.contract_start between '2025-05-30' and '2025-09-30' then 'Лето 2025'
+  	 WHEN p1.contract_start between '2025-10-30' and '2026-02-28' then 'Зима 2026'
+     WHEN p1.contract_start between '2026-05-30' and '2026-09-30' then 'Лето 2026'
      end AS "Окно"
 FROM epl.playerteams p1 NATURAL JOIN epl.players
 JOIN epl.playerteams p2 on p1.player_id = p2.player_id and p1.contract_start = p2.contract_end and p1.team_id != p2.team_id
@@ -290,7 +290,7 @@ goals_cte AS (
     WHERE 
         action_type = 'Goal' 
         AND season = (SELECT s FROM Seas)
-        AND action_details NOT LIKE AS "Own%"
+        AND action_details NOT LIKE 'Own%'
     GROUP BY player_id
 ),
 assists_cte AS (
@@ -563,7 +563,7 @@ SELECT
     COALESCE(tgt.total_goals_count, 0) AS "Total"
 FROM epl.teams t
 LEFT JOIN TeamGoalsByType tgt ON t.team_id = tgt.team_id
-WHERE COALESCE(tog.total_overall_goals, 0) > 0
+WHERE COALESCE(tgt.total_goals_count, 0) > 0
 ORDER BY "Total" DESC;
 
 CREATE OR REPLACE VIEW epl.v_tm_goalproportion AS
@@ -1211,9 +1211,9 @@ OrderedMatches AS (
   SELECT 
     t.team_name,
     CASE 
-      WHEN ms1.goals > ms2.goals THEN AS "🟢"
-      WHEN ms1.goals = ms2.goals THEN AS "🟡"
-      ELSE AS "🔴"
+      WHEN ms1.goals > ms2.goals THEN '🟢'
+      WHEN ms1.goals = ms2.goals THEN '🟡'
+      ELSE '🔴'
     END AS result_icon
   FROM epl.matchstats ms1
   JOIN epl.matchstats ms2 
