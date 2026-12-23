@@ -1167,7 +1167,7 @@ JOIN PlayerTotalGoals ptg ON p.player_id = ptg.player_id
 JOIN epl.teams t ON ptg.team_id = t.team_id
 -- КРИТИЧЕСКОЕ ИСПРАВЛЕНИЕ: соединяем и по игроку, и по команде
 LEFT JOIN WinningGoalsMarked wgm ON ptg.player_id = wgm.player_id AND ptg.team_id = wgm.team_id
-GROUP BY p.player_id, p.player_name, t.team_id, t.team_name
+GROUP BY p.player_id, p.player_name, t.team_id, t.team_name, ptg.total_goals_sum
 HAVING SUM(wgm.is_winning_goal) > 0
 ORDER BY 4 DESC, 3 DESC;
 
