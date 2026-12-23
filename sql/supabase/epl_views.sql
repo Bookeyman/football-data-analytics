@@ -881,7 +881,7 @@ JOIN epl.teams on Teams.team_id = PlayerStats.team_id
 JOIN epl.matches on Matches.match_id = PlayerStats.match_id
 WHERE position_on_field = 'Sub' AND season = (SELECT max(season) FROM epl.matches)
 GROUP BY 1, 2
-ORDER BY 5 DESC NULLS LAST, 6 DESC NULLS LAST, 3;
+ORDER BY 5 DESC NULLS LAST, 6 DESC NULLS LAST, 3 ASC NULLS FIRST;
 
 CREATE OR REPLACE VIEW epl.v_tm_tablewithforeignergoals AS
 
