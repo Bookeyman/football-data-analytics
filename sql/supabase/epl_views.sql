@@ -1210,6 +1210,7 @@ HeadToHeadGoals AS (
 OrderedMatches AS (
   SELECT 
     t.team_name,
+    m.match_date, m.match_time, m.match_round, m.match_id,
     CASE 
       WHEN ms1.goals > ms2.goals THEN '🟢'
       WHEN ms1.goals = ms2.goals THEN '🟡'
