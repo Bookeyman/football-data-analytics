@@ -463,7 +463,7 @@ COUNT(*) FILTER (WHERE yellow_card)
 FROM epl.playerstats NATURAL JOIN epl.teams NATURAL JOIN epl.matches
 WHERE season = (SELECT max(season) FROM epl.matches)
 GROUP BY 1
-ORDER BY 5;
+ORDER BY 5 ASC NULLS FIRST;
 
 CREATE OR REPLACE VIEW epl.v_tm_goaldistributionpositions AS
 
@@ -864,7 +864,7 @@ SELECT
 FROM TeamSeasonAggregated ts
 JOIN epl.teams t ON ts.team_id = t.team_id
 JOIN epl.coaches c ON ts.coach_id = c.coach_id
-ORDER BY G DESC NULLS LAST, ts.S;
+ORDER BY G DESC NULLS LAST, ts.S ASC NULLS FIRST;
 
 CREATE OR REPLACE VIEW epl.v_tm_supersubs AS
 
