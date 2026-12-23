@@ -65,7 +65,7 @@ SELECT
     WHERE ps_inner.player_id = ep.player_id
       AND ps_inner.games_on_position > (SELECT max(match_round)/7 FROM rpl.playerstats NATURAL join rpl.matches where season =(SELECT s FROM Seas))
     ORDER BY ps_inner.games_on_position DESC
-)) AS popular_positions,
+) AS position_rows) AS popular_positions,
     matches,
     minutes,
     goals,
@@ -645,7 +645,7 @@ TeamsThatTrailed AS (
         SELECT match_id, team_a AS team_id FROM ScoreFlow WHERE score_a < score_b
         UNION
         SELECT match_id, team_b AS team_id FROM ScoreFlow WHERE score_b < score_a
-    )
+    ) AS trailed_teams
 ),
 FinalStats AS (
     -- 4. Сопоставляем с финальными результатами из MatchStats
@@ -713,7 +713,7 @@ TeamsThatLed AS (
         SELECT match_id, team_a AS team_id FROM ScoreFlow WHERE score_a > score_b
         UNION
         SELECT match_id, team_b AS team_id FROM ScoreFlow WHERE score_b > score_a
-    )
+    ) AS leading_teams
 ),
 FinalStats AS (
     -- 4. Сопоставляем эти матчи с финальными результатами из MatchStats
