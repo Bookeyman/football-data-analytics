@@ -454,10 +454,12 @@ CREATE OR REPLACE VIEW rpl.v_tm_fairplay AS
 
 SELECT 
 team_name Club,
-SUM(yellow_card) YC,
-SUM(second_yellow_card) AS "2YC",
-SUM(red_card) RC,
-SUM(yellow_card) + SUM (second_yellow_card) * 3 + SUM(red_card) * 5 Points
+COUNT(*) FILTER (WHERE yellow_card) AS YC,
+COUNT(*) FILTER (WHERE second_yellow_card) AS "2YC",
+COUNT(*) FILTER (WHERE red_card) AS RC,
+COUNT(*) FILTER (WHERE yellow_card)
+    + COUNT(*) FILTER (WHERE second_yellow_card) * 3
+    + COUNT(*) FILTER (WHERE red_card) * 5 AS Points
 FROM rpl.playerstats NATURAL JOIN rpl.teams NATURAL JOIN rpl.matches
 WHERE season = (SELECT max(season) FROM rpl.matches)
 GROUP BY 1
