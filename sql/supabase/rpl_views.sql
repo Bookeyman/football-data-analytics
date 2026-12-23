@@ -164,9 +164,12 @@ SELECT
 					 end AS clearances
 FROM EligiblePlayers ep -- Работаем только с игроками из ЭТАПА 1
 -- Соединяем с данными о позициях из ЭТАПА 2
-JOIN PositionStats ps ON ep.player_id = ps.player_id
-WHERE ps.games_on_position > (SELECT max(match_round)/7 FROM rpl.playerstats NATURAL join rpl.matches where season = (SELECT s FROM Seas))
-GROUP BY ep.player_id, ep.player_name, ep.player_dob
+WHERE EXISTS (
+    SELECT 1
+    FROM PositionStats ps
+    WHERE ps.player_id = ep.player_id
+      AND ps.games_on_position > (SELECT max(match_round)/7 FROM rpl.playerstats NATURAL join rpl.matches where season = (SELECT s FROM Seas))
+)
 ORDER BY avg_rating DESC;
 
 CREATE OR REPLACE VIEW rpl.v_coachstats AS 
