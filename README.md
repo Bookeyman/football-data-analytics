@@ -12,6 +12,9 @@ The project has migrated from two SQLite databases to one Supabase PostgreSQL pr
 
 Database snapshot (31 December 2026): RPL — 616 matches, 18,878 player-stat rows; EPL — 940 matches, 28,609 player-stat rows. Each schema contains 17 tables and 22 views. Counts change as data is added.
 
+
+PostgreSQL view definitions exported from the live database: [RPL](sql/postgresql/rpl_views_snapshot.sql) · [EPL](sql/postgresql/epl_views_snapshot.sql). These are reference snapshots, not standalone migrations; tables and dependent views must exist first.
+
 ## Project Overview
 
 The platform brings together football data from multiple sources and stores it in PostgreSQL hosted on Supabase. It supports analysis of matches, teams, players, player performance, advanced metrics and historical match information.
