@@ -2,22 +2,28 @@
 
 [Русская версия README](README_RU.md)
 
-A personal football data analytics project focused on collecting, processing, storing and analysing football statistics using SQL, SQLite, Python, REST APIs and Metabase.
+A personal football data analytics project focused on collecting, processing, storing and analysing football statistics using SQL, PostgreSQL (Supabase), Python, REST APIs and Metabase.
 
 The project started as an Excel spreadsheet in 2020 and gradually evolved into a relational database and a set of analytical tools for exploring team and player performance.
 
+## Migration status — PostgreSQL / Supabase
+
+The project has migrated from two SQLite databases to one Supabase PostgreSQL project. Both league schemas and their data have been migrated; analytical views and audit triggers are in place. The SQLite scripts and notebooks in this repository are retained as historical implementation examples, not as the current PostgreSQL deployment. PostgreSQL ETL and analytics notebooks and SQL exports still need to be synchronized into this repository.
+
+Database snapshot (31 December 2026): RPL — 616 matches, 18,878 player-stat rows; EPL — 940 matches, 28,609 player-stat rows. Each schema contains 17 tables and 22 views. Counts change as data is added.
+
 ## Project Overview
 
-The platform brings together football data from multiple sources and stores it in a relational SQLite database. It supports analysis of matches, teams, players, player performance, advanced metrics and historical match information.
+The platform brings together football data from multiple sources and stores it in PostgreSQL hosted on Supabase. It supports analysis of matches, teams, players, player performance, advanced metrics and historical match information.
 
-The project currently focuses on the Russian Premier League (RPL), with a separate database project for the English Premier League (EPL).
+The project covers the Russian Premier League (RPL) and English Premier League (EPL) in one Supabase project, using separate `rpl` and `epl` schemas.
 
 ## Key Features
 
-- **Relational database design:** SQLite database with tables for matches, teams, players, player statistics, match statistics and related reference data.
+- **Relational database design:** PostgreSQL on Supabase with tables for matches, teams, players, player statistics, match statistics and related reference data.
 - **SQL analytics:** Analytical queries and views using JOINs, CTEs, window functions, aggregations and subqueries.
-- **Database auditing:** SQLite triggers record data changes and maintain an audit history.
-- **Data processing:** Python prepares PlayerStats in XLSX for manual completion before importing them into SQLite; MatchStats JSON is loaded directly into SQLite, while xGLab metrics are retrieved from the site's API.
+- **Database auditing:** PostgreSQL triggers record data changes and maintain an audit history.
+- **Data processing:** Python prepares PlayerStats in XLSX for manual completion before importing them into the database; MatchStats JSON is loaded directly into SQLite, while xGLab metrics are retrieved from the site's API.
 - **Player analysis:** Player performance evaluation, statistical comparisons and radar visualisations.
 - **Team and match analysis:** Reports comparing teams and their recent head-to-head performance.
 - **Dashboards:** Football statistics visualised in Metabase.
@@ -26,12 +32,12 @@ The project currently focuses on the Russian Premier League (RPL), with a separa
 
 | Area | Tools |
 |---|---|
-| Database | SQLite |
+| Database | PostgreSQL 17 / Supabase; SQLite (legacy) |
 | SQL | JOIN, CTE, Window Functions, Views, Triggers, Aggregations |
 | Data processing | Python, pandas |
 | Visualisation | Metabase, Matplotlib |
 | Optional data review | Microsoft Excel |
-| Database management | DB Browser for SQLite |
+| Database management | Supabase; DB Browser for SQLite (legacy) |
 | Notebooks | Jupyter Notebook, Google Colab |
 
 ## Data Processing Workflow
@@ -41,7 +47,7 @@ The ETL process combines automated parsing with a deliberate manual review step 
 1. Prepare SofaScore JSON files for matches and players.
 2. Parse PlayerStats JSON into an XLSX workbook. During this step, the notebook queries the xGLab API internally to match the fixture and obtain player minutes.
 3. Complete the PlayerStats workbook manually: enter player positions on the pitch and review/fill penalty and card fields that require manual input.
-4. Import the completed PlayerStats XLSX into SQLite. The spreadsheet is an intentional intermediate stage for PlayerStats.
+4. Import the completed PlayerStats XLSX into PostgreSQL. The spreadsheet is an intentional intermediate stage for PlayerStats.
 5. Parse MatchStats JSON and insert the two team rows for each match directly into SQLite. MatchStats does not pass through XLSX.
 6. Run the xGLab ETL cell. It requests the season's fixture list itself from `GET /api/matches`, maps xGLab fixtures to database matches using team IDs and dates, requests player metrics, and inserts EPV values into `xGLab`. No separate match-list file is prepared or supplied manually.
 7. Validate the loaded data, then use SQL views and build reports in Metabase or Python.
@@ -51,6 +57,8 @@ Cross-source matching uses `sofascore_player_id` and `xglab_player_id` in `Playe
 Main ETL notebook: [python/direct_sqlite_etl.ipynb](python/direct_sqlite_etl.ipynb). The previous JSON-to-XLSX notebook has been removed; the current workflow is documented in `direct_sqlite_etl.ipynb`.
 
 ## Database
+
+The following SQLite snapshot and SQL files describe the legacy implementation. The current Supabase project uses the `rpl` and `epl` schemas.
 
 The current EPL SQLite schema snapshot contains:
 
@@ -122,7 +130,7 @@ The `sql/analytics/` directory contains separate, documented examples. Each file
 | `05_goal_contribution.sql` | Which combinations and player roles contribute to goals? | Views, aggregation, percentage calculations |
 | `06_transfer_analysis.sql` | Which transfers and clubs have the highest recorded fees? | Self-join, CTE, window function, aggregation |
 
-Run the scripts against the SQLite database after creating the schema and loading the required data. The repository does not include the database itself, so numeric query outputs are not embedded as if they had been independently reproduced from a clean database.
+Run the legacy scripts against the SQLite database after creating the schema and loading the required data. The repository does not include the database itself, so numeric query outputs are not embedded as if they had been independently reproduced from a clean database.
 
 ## Repository Structure
 
