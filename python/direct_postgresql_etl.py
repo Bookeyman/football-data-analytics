@@ -58,8 +58,11 @@ def finish_etl_step(schema, detail_id, status="SUCCESS", **counts):
     for key,value in values.items():
         assignments.append(f"{key}=%s")
         params.append(value)
+    if "error_message" in counts:
+        assignments.append("error_message=%s")
+        params.append(str(counts["error_message"]))
     assignments.append("details=%s::jsonb")
-    params.append(json.dumps({k:v for k,v in counts.items() if k not in allowed},
+    params.append(json.dumps({k:v for k,v in counts.items() if k not in allowed and k != "error_message"},
                              ensure_ascii=False,default=str))
     params.append(detail_id)
     audit_execute(
