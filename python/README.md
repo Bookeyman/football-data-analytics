@@ -1,8 +1,8 @@
-# Python notebooks
+# Python scripts
 
-- **direct_sqlite_etl.ipynb** — основной ETL-ноутбук: PlayerStats JSON → XLSX (включая получение минут через xGLab API); MatchStats JSON → SQLite напрямую; ручное заполнение позиций игроков, пенальти и карточек в PlayerStats XLSX с последующим импортом в SQLite; загрузка EPV из xGLab API. Список матчей xGLab скрипт получает самостоятельно.
-- **match_report.ipynb** — сравнение команд на основе SQL-выборок из SQLite.
-- **radar.ipynb** — расчёт показателей на 90 минут и радарное сравнение игроков.
-- **weather.ipynb** — погодные данные для городов проведения матчей.
+The active Python folder contains PostgreSQL / Supabase code only.
 
-Для ETL настройте лигу, маски исходных JSON, путь к базе и UUID сезона xGLab. PlayerStats требует ручного завершения XLSX перед импортом; MatchStats загружается непосредственно из JSON в SQLite.
+- **[`direct_postgresql_etl.py`](direct_postgresql_etl.py)** — primary ETL script for Google Colab. Loads PlayerStats and MatchStats from SofaScore, retrieves xGLab metrics directly through its API, and writes to PostgreSQL. Selects the `rpl` or `epl` schema at runtime. Reads the connection string from Colab Secrets (`DATABASE_URL`).
+- **[`weather.ipynb`](weather.ipynb)** — retrieves historical weather from Open-Meteo and updates match weather fields in PostgreSQL. Selects `rpl` or `epl` and uses the same `DATABASE_URL` secret.
+
+The PostgreSQL versions of Match Report and Radar have not yet been added. They will be restored here after the updated notebooks are provided and checked. Their previous SQLite versions are preserved in `archive/sqlite/python/`.

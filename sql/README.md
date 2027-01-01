@@ -1,6 +1,8 @@
 # SQL
 
-- **database/** — актуальная структура SQLite: 17 таблиц, 7 индексов, 22 представления и 39 триггеров.
-- **analytics/** — SQL-кейсы по командам, игрокам, EPV, игровым состояниям, голевому вкладу и трансферам.
+The active SQL folder contains PostgreSQL / Supabase materials only.
 
-DDL синхронизирован со схемой EPL из FA_Premier_League.db: 17 таблиц, 22 VIEW, 39 триггеров и 7 индексов. В Players и Teams хранятся внешние ID SofaScore и xGLab. Бинарная база и пользовательские данные в репозиторий не добавляются.
+- **[`postgresql/`](postgresql/)** — schema and view snapshots for the `epl` and `rpl` schemas.
+- **[`supabase/`](supabase/)** — SQL view definitions for Supabase.
+
+The former SQLite DDL and analytics examples are preserved in `archive/sqlite/sql/`. Do not use those archived scripts to modify the live Supabase database.
