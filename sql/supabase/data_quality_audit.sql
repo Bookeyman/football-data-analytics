@@ -216,6 +216,7 @@ warning_rows AS (
       AND abs(extract(epoch FROM (a.changed_at-w.created_at)))<1
     ORDER BY abs(extract(epoch FROM (a.changed_at-w.created_at))) LIMIT 1
   ) am ON true
+  WHERE w.source='TRIGGER'
   UNION ALL
   SELECT 'RPL',w.warning_id,w.row_id,w.message,w.created_at,
          COALESCE(ps.player_id,(regexp_match(w.message,'player ([0-9]+) team ([0-9]+)'))[1]::bigint),
@@ -233,6 +234,7 @@ warning_rows AS (
       AND abs(extract(epoch FROM (a.changed_at-w.created_at)))<1
     ORDER BY abs(extract(epoch FROM (a.changed_at-w.created_at))) LIMIT 1
   ) am ON true
+  WHERE w.source='TRIGGER'
 ),
 warning_status AS (
   SELECT wr.league,
