@@ -37,7 +37,7 @@ The current loading strategy replaces statistics for selected matches: existing 
 - ps_<league>_<match_id>.json — SofaScore lineups and individual player statistics.
 - ms_<league>_<match_id>.json — SofaScore team match statistics.
 
-xGLab match metadata and player metrics are fetched from the API at runtime. There is no XLSX stage in the current workflow.
+xGLab match metadata and player metrics are fetched from the API at runtime. 
 
 ## Database model
 
