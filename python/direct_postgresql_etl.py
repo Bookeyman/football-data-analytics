@@ -79,10 +79,12 @@ def finish_etl_run(schema, run_id, status, summary=None, error_message=None):
         (status,json.dumps(summary,ensure_ascii=False,default=str),error_message,
          json.dumps(summary),run_id))
 
-RUN_ID = start_etl_run(SCHEMA)
-ACTIVE_DETAIL_ID = start_etl_step(SCHEMA,RUN_ID,"prepare_and_parse_sources")
+RUN_ID = None
+ACTIVE_DETAIL_ID = None
 
 try:
+    RUN_ID = start_etl_run(SCHEMA)
+    ACTIVE_DETAIL_ID = start_etl_step(SCHEMA,RUN_ID,"prepare_and_parse_sources")
     SEASON_UUID = {"rpl":"0f011bd8-2228-439c-9a55-c6c387ce9b86",
                    "epl":"a9f2a51a-afc2-41f1-ac3a-bb476851257a"}[league]
     HEADERS = {"User-Agent":"Mozilla/5.0", "Referer":"https://xglab.pro/", "Accept":"application/json"}
@@ -641,9 +643,10 @@ except Exception as exc:
             finish_etl_step(SCHEMA,ACTIVE_DETAIL_ID,status="FAILED",
                             error_count=1,error_message=str(exc),
                             error_type=type(exc).__name__)
-        finish_etl_run(SCHEMA,RUN_ID,"FAILED",
-                       {"schema":SCHEMA,"failure_stage":"ETL execution"},
-                       error_message=f"{type(exc).__name__}: {exc}")
+        if RUN_ID is not None:
+            finish_etl_run(SCHEMA,RUN_ID,"FAILED",
+                           {"schema":SCHEMA,"failure_stage":"ETL execution"},
+                           error_message=f"{type(exc).__name__}: {exc}")
     except Exception as audit_exc:
         print(f"Не удалось записать ошибку в ETL-журнал: {audit_exc}")
     raise
