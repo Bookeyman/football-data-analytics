@@ -216,6 +216,7 @@ warning_rows AS (
       AND abs(extract(epoch FROM (a.changed_at-w.created_at)))<1
     ORDER BY abs(extract(epoch FROM (a.changed_at-w.created_at))) LIMIT 1
   ) am ON true
+  WHERE w.source='TRIGGER'
   UNION ALL
   SELECT 'RPL',w.warning_id,w.row_id,w.message,w.created_at,
          COALESCE(ps.player_id,(regexp_match(w.message,'player ([0-9]+) team ([0-9]+)'))[1]::bigint),
@@ -233,6 +234,7 @@ warning_rows AS (
       AND abs(extract(epoch FROM (a.changed_at-w.created_at)))<1
     ORDER BY abs(extract(epoch FROM (a.changed_at-w.created_at))) LIMIT 1
   ) am ON true
+  WHERE w.source='TRIGGER'
 ),
 warning_status AS (
   SELECT wr.league,
@@ -270,86 +272,86 @@ warning_status AS (
 )
 
 ,current_findings AS (
-  SELECT league, check_name, severity, issue_id, detail FROM findings
-  UNION ALL SELECT league, check_name, severity, issue_id, detail FROM warning_status
+ SELECT league,check_name,severity,issue_id,detail FROM findings
+ UNION ALL SELECT league,check_name,severity,issue_id,detail FROM warning_status
 ),
 legacy_epl AS (
-  UPDATE epl.data_warnings w
-  SET check_name='playerstats_without_active_contract',severity='WARNING',
-      status=ws.detail->>'current_status',details=ws.detail,
-      resolved_at=CASE WHEN ws.detail->>'current_status'='RESOLVED' THEN now() ELSE NULL END,last_seen_at=now()
-  FROM warning_status ws
-  WHERE ws.league='EPL' AND ws.check_name IN ('data_warning_resolved','data_warning_active','data_warning_status_unknown')
-    AND w.warning_id=(ws.detail->>'warning_id')::bigint AND w.source='TRIGGER'
-  RETURNING w.warning_id
+ UPDATE epl.data_warnings w
+ SET check_name='playerstats_without_active_contract',severity='WARNING',
+     status=ws.detail->>'current_status',details=ws.detail,
+     resolved_at=CASE WHEN ws.detail->>'current_status'='RESOLVED' THEN now() ELSE NULL END,last_seen_at=now()
+ FROM warning_status ws
+ WHERE ws.league='EPL' AND ws.check_name IN ('data_warning_resolved','data_warning_active','data_warning_status_unknown')
+   AND w.warning_id=(ws.detail->>'warning_id')::bigint AND w.source='TRIGGER'
+ RETURNING w.warning_id
 ),
 legacy_rpl AS (
-  UPDATE rpl.data_warnings w
-  SET check_name='playerstats_without_active_contract',severity='WARNING',
-      status=ws.detail->>'current_status',details=ws.detail,
-      resolved_at=CASE WHEN ws.detail->>'current_status'='RESOLVED' THEN now() ELSE NULL END,last_seen_at=now()
-  FROM warning_status ws
-  WHERE ws.league='RPL' AND ws.check_name IN ('data_warning_resolved','data_warning_active','data_warning_status_unknown')
-    AND w.warning_id=(ws.detail->>'warning_id')::bigint AND w.source='TRIGGER'
-  RETURNING w.warning_id
+ UPDATE rpl.data_warnings w
+ SET check_name='playerstats_without_active_contract',severity='WARNING',
+     status=ws.detail->>'current_status',details=ws.detail,
+     resolved_at=CASE WHEN ws.detail->>'current_status'='RESOLVED' THEN now() ELSE NULL END,last_seen_at=now()
+ FROM warning_status ws
+ WHERE ws.league='RPL' AND ws.check_name IN ('data_warning_resolved','data_warning_active','data_warning_status_unknown')
+   AND w.warning_id=(ws.detail->>'warning_id')::bigint AND w.source='TRIGGER'
+ RETURNING w.warning_id
 ),
 upsert_epl AS (
-  INSERT INTO epl.data_warnings
-    (table_name,row_id,message,source,check_name,severity,status,fingerprint,details,last_seen_at,resolved_at)
-  SELECT
-    CASE
-      WHEN check_name IN ('accurate_passes_gt_total','opp_accurate_passes_gt_total','own_accurate_passes_gt_total',
-        'successful_dribbles_gt_attempts','invalid_rating_or_negative_core_stats',
-        'duplicate_playerstats_match_player','playerstats_without_active_contract') THEN 'PlayerStats'
-      WHEN check_name IN ('matchstats_accurate_passes_gt_total','matchstats_shots_on_target_gt_shots') THEN 'MatchStats'
-      WHEN check_name='duplicate_xglab_player_stat_id' THEN 'xGLab'
-      WHEN check_name='match_possession_sum_outside_tolerance' THEN 'Matches' ELSE 'Data' END,
-    COALESCE(NULLIF(detail->>'player_stat_id','')::bigint,NULLIF(detail->>'match_stats_id','')::bigint,
-      CASE WHEN check_name='match_possession_sum_outside_tolerance' THEN NULLIF(detail->>'match_id','')::bigint END,
-      CASE WHEN check_name='playerstats_without_active_contract' THEN NULLIF(detail->>'row_id','')::bigint END),
-    left(check_name || ': ' || detail::text,4000),
-    'DATA_QUALITY_AUDIT',check_name,severity,'ACTIVE',check_name || ':' || issue_id,detail,now(),NULL
-  FROM current_findings WHERE league='EPL' AND severity IN ('ERROR','WARNING')
-  ON CONFLICT (fingerprint) WHERE fingerprint IS NOT NULL DO UPDATE SET
-    table_name=excluded.table_name,row_id=excluded.row_id,message=excluded.message,severity=excluded.severity,
-    status='ACTIVE',details=excluded.details,last_seen_at=now(),resolved_at=NULL
-  RETURNING warning_id
+ INSERT INTO epl.data_warnings
+ (table_name,row_id,message,source,check_name,severity,status,fingerprint,details,last_seen_at,resolved_at)
+ SELECT
+ CASE
+  WHEN check_name IN ('accurate_passes_gt_total','opp_accurate_passes_gt_total','own_accurate_passes_gt_total',
+   'successful_dribbles_gt_attempts','invalid_rating_or_negative_core_stats','duplicate_playerstats_match_player',
+   'playerstats_without_active_contract') THEN 'PlayerStats'
+  WHEN check_name IN ('matchstats_accurate_passes_gt_total','matchstats_shots_on_target_gt_shots') THEN 'MatchStats'
+  WHEN check_name='duplicate_xglab_player_stat_id' THEN 'xGLab'
+  WHEN check_name='match_possession_sum_outside_tolerance' THEN 'Matches' ELSE 'Data' END,
+ COALESCE(NULLIF(detail->>'player_stat_id','')::bigint,NULLIF(detail->>'match_stats_id','')::bigint,
+  CASE WHEN check_name='match_possession_sum_outside_tolerance' THEN NULLIF(detail->>'match_id','')::bigint END,
+  CASE WHEN check_name='playerstats_without_active_contract' THEN NULLIF(detail->>'row_id','')::bigint END),
+ left(check_name || ': ' || detail::text,4000),
+ 'DATA_QUALITY_AUDIT',check_name,severity,'ACTIVE',check_name || ':' || issue_id,detail,now(),NULL
+ FROM current_findings WHERE league='EPL' AND severity IN ('ERROR','WARNING')
+ ON CONFLICT (fingerprint) WHERE fingerprint IS NOT NULL DO UPDATE SET
+ table_name=excluded.table_name,row_id=excluded.row_id,message=excluded.message,severity=excluded.severity,
+ status='ACTIVE',details=excluded.details,last_seen_at=now(),resolved_at=NULL
+ RETURNING warning_id
 ),
 upsert_rpl AS (
-  INSERT INTO rpl.data_warnings
-    (table_name,row_id,message,source,check_name,severity,status,fingerprint,details,last_seen_at,resolved_at)
-  SELECT
-    CASE
-      WHEN check_name IN ('accurate_passes_gt_total','opp_accurate_passes_gt_total','own_accurate_passes_gt_total',
-        'successful_dribbles_gt_attempts','invalid_rating_or_negative_core_stats',
-        'duplicate_playerstats_match_player','playerstats_without_active_contract') THEN 'PlayerStats'
-      WHEN check_name IN ('matchstats_accurate_passes_gt_total','matchstats_shots_on_target_gt_shots') THEN 'MatchStats'
-      WHEN check_name='duplicate_xglab_player_stat_id' THEN 'xGLab'
-      WHEN check_name='match_possession_sum_outside_tolerance' THEN 'Matches' ELSE 'Data' END,
-    COALESCE(NULLIF(detail->>'player_stat_id','')::bigint,NULLIF(detail->>'match_stats_id','')::bigint,
-      CASE WHEN check_name='match_possession_sum_outside_tolerance' THEN NULLIF(detail->>'match_id','')::bigint END,
-      CASE WHEN check_name='playerstats_without_active_contract' THEN NULLIF(detail->>'row_id','')::bigint END),
-    left(check_name || ': ' || detail::text,4000),
-    'DATA_QUALITY_AUDIT',check_name,severity,'ACTIVE',check_name || ':' || issue_id,detail,now(),NULL
-  FROM current_findings WHERE league='RPL' AND severity IN ('ERROR','WARNING')
-  ON CONFLICT (fingerprint) WHERE fingerprint IS NOT NULL DO UPDATE SET
-    table_name=excluded.table_name,row_id=excluded.row_id,message=excluded.message,severity=excluded.severity,
-    status='ACTIVE',details=excluded.details,last_seen_at=now(),resolved_at=NULL
-  RETURNING warning_id
+ INSERT INTO rpl.data_warnings
+ (table_name,row_id,message,source,check_name,severity,status,fingerprint,details,last_seen_at,resolved_at)
+ SELECT
+ CASE
+  WHEN check_name IN ('accurate_passes_gt_total','opp_accurate_passes_gt_total','own_accurate_passes_gt_total',
+   'successful_dribbles_gt_attempts','invalid_rating_or_negative_core_stats','duplicate_playerstats_match_player',
+   'playerstats_without_active_contract') THEN 'PlayerStats'
+  WHEN check_name IN ('matchstats_accurate_passes_gt_total','matchstats_shots_on_target_gt_shots') THEN 'MatchStats'
+  WHEN check_name='duplicate_xglab_player_stat_id' THEN 'xGLab'
+  WHEN check_name='match_possession_sum_outside_tolerance' THEN 'Matches' ELSE 'Data' END,
+ COALESCE(NULLIF(detail->>'player_stat_id','')::bigint,NULLIF(detail->>'match_stats_id','')::bigint,
+  CASE WHEN check_name='match_possession_sum_outside_tolerance' THEN NULLIF(detail->>'match_id','')::bigint END,
+  CASE WHEN check_name='playerstats_without_active_contract' THEN NULLIF(detail->>'row_id','')::bigint END),
+ left(check_name || ': ' || detail::text,4000),
+ 'DATA_QUALITY_AUDIT',check_name,severity,'ACTIVE',check_name || ':' || issue_id,detail,now(),NULL
+ FROM current_findings WHERE league='RPL' AND severity IN ('ERROR','WARNING')
+ ON CONFLICT (fingerprint) WHERE fingerprint IS NOT NULL DO UPDATE SET
+ table_name=excluded.table_name,row_id=excluded.row_id,message=excluded.message,severity=excluded.severity,
+ status='ACTIVE',details=excluded.details,last_seen_at=now(),resolved_at=NULL
+ RETURNING warning_id
 ),
 stale_epl AS (
-  UPDATE epl.data_warnings w SET status='RESOLVED',resolved_at=now(),last_seen_at=now()
-  WHERE w.source='DATA_QUALITY_AUDIT' AND w.status='ACTIVE'
-    AND NOT EXISTS (SELECT 1 FROM current_findings f WHERE f.league='EPL' AND f.severity IN ('ERROR','WARNING')
-      AND f.check_name || ':' || f.issue_id=w.fingerprint)
-  RETURNING warning_id
+ UPDATE epl.data_warnings w SET status='RESOLVED',resolved_at=now(),last_seen_at=now()
+ WHERE w.source='DATA_QUALITY_AUDIT' AND w.status='ACTIVE'
+ AND NOT EXISTS (SELECT 1 FROM current_findings f WHERE f.league='EPL'
+  AND f.severity IN ('ERROR','WARNING') AND f.check_name || ':' || f.issue_id=w.fingerprint)
+ RETURNING warning_id
 ),
 stale_rpl AS (
-  UPDATE rpl.data_warnings w SET status='RESOLVED',resolved_at=now(),last_seen_at=now()
-  WHERE w.source='DATA_QUALITY_AUDIT' AND w.status='ACTIVE'
-    AND NOT EXISTS (SELECT 1 FROM current_findings f WHERE f.league='RPL' AND f.severity IN ('ERROR','WARNING')
-      AND f.check_name || ':' || f.issue_id=w.fingerprint)
-  RETURNING warning_id
+ UPDATE rpl.data_warnings w SET status='RESOLVED',resolved_at=now(),last_seen_at=now()
+ WHERE w.source='DATA_QUALITY_AUDIT' AND w.status='ACTIVE'
+ AND NOT EXISTS (SELECT 1 FROM current_findings f WHERE f.league='RPL'
+  AND f.severity IN ('ERROR','WARNING') AND f.check_name || ':' || f.issue_id=w.fingerprint)
+ RETURNING warning_id
 )
 SELECT
  (SELECT count(*) FROM legacy_epl) epl_legacy_warnings_checked,
