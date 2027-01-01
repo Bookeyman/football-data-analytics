@@ -57,7 +57,7 @@ The ETL process combines automated parsing with a deliberate manual review step 
 
 Cross-source matching uses `sofascore_player_id` and `xglab_player_id` in `Players`, plus `sofascore_team_id` and `xglab_team_id` in `Teams`.
 
-Main ETL notebook: [python/direct_sqlite_etl.ipynb](python/direct_sqlite_etl.ipynb). The previous JSON-to-XLSX notebook has been removed; the current workflow is documented in `direct_sqlite_etl.ipynb`.
+Main ETL script: [python/direct_postgresql_etl.py](python/direct_postgresql_etl.py). The previous JSON-to-XLSX notebook has been removed; the current workflow is implemented in `direct_postgresql_etl.py`.
 
 ## Database
 
@@ -150,7 +150,7 @@ football-data-analytics/
 │       └── schema.png
 │
 ├── python/
-│   ├── direct_sqlite_etl.ipynb
+│   ├── direct_postgresql_etl.py
 │   ├── match_report.ipynb
 │   ├── radar.ipynb
 │   └── weather.ipynb
