@@ -1,13 +1,8 @@
-# Python scripts and notebooks
+# Python scripts
 
-## PostgreSQL / Supabase
+The active Python folder contains PostgreSQL / Supabase code only.
 
-- **[direct_postgresql_etl.py](direct_postgresql_etl.py)** — основной ETL-скрипт для Google Colab. Загружает PlayerStats и MatchStats из Sofascore, получает xGLab-метрики напрямую через API и записывает результаты в PostgreSQL (Supabase). Схема выбирается при запуске: `rpl` или `epl`. Подключение берётся из Colab Secrets (`DATABASE_URL`). Для работы нужны `psycopg[binary]`, `pandas` и `requests`.
+- **[`direct_postgresql_etl.py`](direct_postgresql_etl.py)** — primary ETL script for Google Colab. Loads PlayerStats and MatchStats from SofaScore, retrieves xGLab metrics directly through its API, and writes to PostgreSQL. Selects the `rpl` or `epl` schema at runtime. Reads the connection string from Colab Secrets (`DATABASE_URL`).
+- **[`weather.ipynb`](weather.ipynb)** — retrieves historical weather from Open-Meteo and updates match weather fields in PostgreSQL. Selects `rpl` or `epl` and uses the same `DATABASE_URL` secret.
 
-## Дополнительные ноутбуки
-
-- **[match_report.ipynb](match_report.ipynb)** — сравнение команд на основе SQL-выборок. Текущая версия ноутбука использует SQLite.
-- **[radar.ipynb](radar.ipynb)** — расчёт показателей на 90 минут и радарное сравнение игроков. Текущая версия в репозитории использует SQLite.
-- **[weather.ipynb](weather.ipynb)** — получение погодных данных для городов проведения матчей. Текущая версия использует SQLite.
-
-> Важно: основной ETL уже переведён на PostgreSQL, но перечисленные вспомогательные ноутбуки пока не мигрированы. Не следует считать их PostgreSQL-совместимыми без отдельного обновления и проверки.
+The PostgreSQL versions of Match Report and Radar have not yet been added. They will be restored here after the updated notebooks are provided and checked. Their previous SQLite versions are preserved in `archive/sqlite/python/`.
